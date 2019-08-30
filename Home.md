@@ -8,7 +8,7 @@ SObjectizer is a framework for building robust multithreaded applications. It is
 
 SObjectizer has a long history: starting as an in-house project inside [JSP Intervale](http://intervale.ru/) and becoming an open-source project in 2006. Until 2013 SObjectizer had been developed inside Intervale, and public releases of full source code in tarballs were uploaded to [SourceForge](https://sourceforge.net/projects/sobjectizer/). In 2013 SObjectizer's SVN repository was entirely migrated to SourceForge.
 
-Since 2019 new versions of SObjectizer are being developed on BitBucket with a mirror on GitHub.
+Since Aug 2019 new versions of SObjectizer are being developed on GitHub.
 
 At the current time, SObjectizer is being developed by [stiffstream](https://stiffstream.com) company. So if you need commercial support for SObjectizer or want to customize SObjectizer to your specific needs you can ask for it: *info at stiffstream dot com*.
 
@@ -16,7 +16,7 @@ SObjectizer is distributed under New-BSD license so that it can be used either i
 
 # SObjectizer's Documentation
 
-SObjectizer's documentation is splitted into separate sections, each of them contains the information related to the specific major SObjectizer's version.
+SObjectizer's documentation is split into separate sections, each of them contains the information related to the specific major SObjectizer's version.
 
 [SObjectizer-5.6 Documentation](so-5.6-docs)
 
