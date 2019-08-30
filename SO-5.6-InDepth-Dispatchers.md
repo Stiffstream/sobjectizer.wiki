@@ -444,10 +444,10 @@ class cryptographer : public so_5::agent_t
 ...
    void so_define_agent() override {
       so_subscribe_self()
-     	.event( &cryptographer::on_make_signature, so_5::thread_safe )
-     	.event( &cryptographer::on_check_signature, so_5::thread_safe )
-     	.event( &cryptographer::on_encrypt_block, so_5::thread_safe )
-     	.event( &cryptographer::on_decrypt_block, so_5::thread_safe )
+      .event( &cryptographer::on_make_signature, so_5::thread_safe )
+      .event( &cryptographer::on_check_signature, so_5::thread_safe )
+      .event( &cryptographer::on_encrypt_block, so_5::thread_safe )
+      .event( &cryptographer::on_decrypt_block, so_5::thread_safe )
       ...
    }
 }
@@ -532,9 +532,9 @@ env.introduce_coop(
       // By default every priority will have quote for 20 events.
       prio_disp::quotes_t{ 20 }
          // Priority p7 will have different quote.
-     	.set( so_5::prio::p7, 45 )
+      .set( so_5::prio::p7, 45 )
          // Priority p6 will have different quote too.
-     	.set( so_5::prio::p6, 35 ) )->binder(),
+      .set( so_5::prio::p6, 35 ) )->binder(),
    []( so_5::coop_t & coop ) {
       coop.make_agent< vip_client_processor >( so_5::prio::p7 );
       coop.make_agent< ordinal_client_processor >( so_5::prio::p6 );

@@ -6,8 +6,8 @@ Prior to v.5.5.9 every message had to be represented by an instance of a class d
 enum class engine_action { turn_on, speed_up, slow_down, turn_off };
 struct msg_engine_action : public so_5::message_t
 {
-	engine_action m_action;
-	msg_engine_action( engine_action action ) : m_action{ action } {}
+   engine_action m_action;
+   msg_engine_action( engine_action action ) : m_action{ action } {}
 };
 ...
 // Message sending...
@@ -16,8 +16,8 @@ so_5::send< msg_engine_action >( engine_agent, engine_action::turn_on );
 // Message processing…
 void engine_agent::evt_engine_action( const msg_engine_action & msg )
 {
-	switch( msg.m_action )
-	{...}
+   switch( msg.m_action )
+   {...}
 }
 ```
 
@@ -32,8 +32,8 @@ so_5::send< engine_action >( engine_agent, engine_action::turn_on );
 // Message processing…
 void engine_agent::evt_engine_action( engine_action msg )
 {
-	switch( msg )
-	{...}
+   switch( msg )
+   {...}
 }
 ```
 
@@ -60,12 +60,12 @@ The `user_type_message_t<T>` itself is a very simple template:
 template< typename T >
 struct user_type_message_t : public message_t
 {
-	const T m_payload;
+   const T m_payload;
 
-	template< typename... Args >
-	user_type_message_t( Args &&... args )
-		:	m_payload( std::forward< Args >( args )... )
-		{}
+   template< typename... Args >
+   user_type_message_t( Args &&... args )
+      :  m_payload( std::forward< Args >( args )... )
+      {}
 };
 ```
 
@@ -100,16 +100,16 @@ enum class overload_status { normal_load, high_load };
 class overload_controller : public so_5::agent_t
 {
 public :
-	...
-	virtual void so_define_agent() override
-	{
-		so_subscribe_self()
-			.event( &overload_controller::evt_new_config )
-			.event( [this]( overload_status status ) {
-					if( overload_status::high_load == status )
-						handle_overload();
-				} );
-		...
+   ...
+   virtual void so_define_agent() override
+   {
+      so_subscribe_self()
+         .event( &overload_controller::evt_new_config )
+         .event( [this]( overload_status status ) {
+               if( overload_status::high_load == status )
+                  handle_overload();
+            } );
+      ...
 }
 void evt_new_config( const new_config & cfg ) {...}
 ...
@@ -133,22 +133,22 @@ But note that in the case (1) filter will receive a reference to the source mess
 class sensor_listener : public so_5::agent_t
 {
 public :
-	...
-	void so_define_agent() override
-	{
-		auto mbox = so_environment().create_mbox("sensor");
-		so_set_delivery_filter( mbox, []( int v ) {
-				return v > -10 && v < 65;
-			} );
+   ...
+   void so_define_agent() override
+   {
+      auto mbox = so_environment().create_mbox("sensor");
+      so_set_delivery_filter( mbox, []( int v ) {
+            return v > -10 && v < 65;
+         } );
 
-		so_subscribe(mbox).event( &sensor_listener::evt_value );
-		...
-	}
-	...
-	void evt_value( int v )
-	{
-		...
-	}
+      so_subscribe(mbox).event( &sensor_listener::evt_value );
+      ...
+   }
+   ...
+   void evt_value( int v )
+   {
+      ...
+   }
 };
 ```
 
@@ -162,15 +162,15 @@ enum class overload_status { normal_load, high_load };
 class request_processor : public so_5::agent_t
 {
 public :
-	request_processor( context_t ctx )
-		: so_5::agent_t( ctx +
-			limit_then_transform< std::string >( 1000,
-				[this]( const std::string & ) {
-					return make_transformed< overload_status >(
-						overload_controller_mbox,
-						overload_status::high_load );
-				} ) )
-	{...}
-	...
+   request_processor( context_t ctx )
+      : so_5::agent_t( ctx +
+         limit_then_transform< std::string >( 1000,
+            [this]( const std::string & ) {
+               return make_transformed< overload_status >(
+                  overload_controller_mbox,
+                  overload_status::high_load );
+            } ) )
+   {...}
+   ...
 };
 ```

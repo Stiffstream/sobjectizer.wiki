@@ -65,17 +65,17 @@ A name of data-source is included in every message with actual data from that da
 ```cpp
 template< typename T >
 struct quantity : public message_t
-	{
-		prefix_t m_prefix;
-		suffix_t m_suffix;
+   {
+      prefix_t m_prefix;
+      suffix_t m_suffix;
 
-		T m_value;
+      T m_value;
 
-		quantity(
-			const prefix_t & prefix,
-			const suffix_t & suffix,
-			T value );
-	};
+      quantity(
+         const prefix_t & prefix,
+         const suffix_t & suffix,
+         T value );
+   };
 ```
 
 Where `quantity::m_prefix` and `quantity::m_suffix` are parts of data source name.

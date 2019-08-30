@@ -59,10 +59,10 @@ The standard dispatchers in SObjectizer-5.6 also provide a `dispatcher_handle_t`
 ```cpp
 inline dispatcher_handle_t
 make_dispatcher(
-	//! SObjectizer Environment to work in.
-	environment_t & env,
-	//! Count of working threads.
-	std::size_t thread_count )
+   //! SObjectizer Environment to work in.
+   environment_t & env,
+   //! Count of working threads.
+   std::size_t thread_count )
 {
 ... // Some implementation.
 }
@@ -127,16 +127,16 @@ There is no need to have two containers for two types of worker threads: we can 
 ```cpp
 // Helper method for shutdown and join all threads.
 void shutdown_work_threads() noexcept {
-	// Both channels should be closed first.
-	so_5::close_drop_content(init_reinit_ch_);
-	so_5::close_drop_content(other_demands_ch_);
+   // Both channels should be closed first.
+   so_5::close_drop_content(init_reinit_ch_);
+   so_5::close_drop_content(other_demands_ch_);
 
-	// Now all threads can be joined.
-	for(auto & t : work_threads_)
-		t.join();
+   // Now all threads can be joined.
+   for(auto & t : work_threads_)
+      t.join();
 
-	// The pool should be dropped.
-	work_threads_.clear();
+   // The pool should be dropped.
+   work_threads_.clear();
 }
 ```
 ### A couple of words about mchains
@@ -151,20 +151,20 @@ An instance of our tricky dispatcher is automatically started in the constructor
 ```cpp
 // The constructor that starts all worker threads.
 tricky_dispatcher_t(
-		// SObjectizer Environment to work in.
-		so_5::environment_t & env,
-		// The size of the thread pool.
-		unsigned pool_size)
-		:  init_reinit_ch_{so_5::create_mchain(env)}
-		,  other_demands_ch_{so_5::create_mchain(env)} {
-	const auto [first_type_count, second_type_count] =
-			calculate_pools_sizes(pool_size);
+      // SObjectizer Environment to work in.
+      so_5::environment_t & env,
+      // The size of the thread pool.
+      unsigned pool_size)
+      :  init_reinit_ch_{so_5::create_mchain(env)}
+      ,  other_demands_ch_{so_5::create_mchain(env)} {
+   const auto [first_type_count, second_type_count] =
+         calculate_pools_sizes(pool_size);
 
-	launch_work_threads(first_type_count, second_type_count);
+   launch_work_threads(first_type_count, second_type_count);
 }
 ~tricky_dispatcher_t() noexcept {
-	// All worker threads should be stopped.
-	shutdown_work_threads();
+   // All worker threads should be stopped.
+   shutdown_work_threads();
 }
 ```
 It means that a tricky dispatcher starts as soon as we created it. And will be stopped automatically when all agents bound to it will be destroyed (aka deregistered from SObjectizer). All the standard dispatchers in SObjectizer-5.6 work that way.
@@ -175,22 +175,22 @@ Now we can take a look at the implementation of worker threads. That's all:
 ```cpp
 // A handler for so_5::execution_demand_t.
 static void exec_demand_handler(so_5::execution_demand_t d) {
-	d.call_handler(so_5::null_current_thread_id());
+   d.call_handler(so_5::null_current_thread_id());
 }
 
 // The body for a thread of the first type.
 void first_type_thread_body() {
-	// Run until all channels will be closed.
-	so_5::select(so_5::from_all().handle_all(),
-			case_(init_reinit_ch_, exec_demand_handler),
-			case_(other_demands_ch_, exec_demand_handler));
+   // Run until all channels will be closed.
+   so_5::select(so_5::from_all().handle_all(),
+         case_(init_reinit_ch_, exec_demand_handler),
+         case_(other_demands_ch_, exec_demand_handler));
 }
 
 // The body for a thread of the second type.
 void second_type_thread_body() {
-	// Run until all channels will be closed.
-	so_5::select(so_5::from_all().handle_all(),
-			case_(other_demands_ch_, exec_demand_handler));
+   // Run until all channels will be closed.
+   so_5::select(so_5::from_all().handle_all(),
+         case_(other_demands_ch_, exec_demand_handler));
 }
 ```
 
@@ -204,20 +204,20 @@ To make the picture full it is necessary to show `launch_work_threads` method. T
 // If there is an error then all previously started threads
 // should be stopped.
 void launch_work_threads(
-		unsigned first_type_threads_count,
-		unsigned second_type_threads_count) {
-	work_threads_.reserve(first_type_threads_count + second_type_threads_count);
-	try {
-		for(auto i = 0u; i < first_type_threads_count; ++i)
-			work_threads_.emplace_back([this]{ first_type_thread_body(); });
+      unsigned first_type_threads_count,
+      unsigned second_type_threads_count) {
+   work_threads_.reserve(first_type_threads_count + second_type_threads_count);
+   try {
+      for(auto i = 0u; i < first_type_threads_count; ++i)
+         work_threads_.emplace_back([this]{ first_type_thread_body(); });
 
-		for(auto i = 0u; i < second_type_threads_count; ++i)
-			work_threads_.emplace_back([this]{ second_type_thread_body(); });
-	}
-	catch(...) {
-		shutdown_work_threads();
-		throw; // Rethrow an exception to be handled somewhere upper.
-	}
+      for(auto i = 0u; i < second_type_threads_count; ++i)
+         work_threads_.emplace_back([this]{ second_type_thread_body(); });
+   }
+   catch(...) {
+      shutdown_work_threads();
+      throw; // Rethrow an exception to be handled somewhere upper.
+   }
 }
 ```
 

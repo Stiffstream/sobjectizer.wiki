@@ -142,7 +142,7 @@ class request_processor : public so_5::agent_t {
 ...
    void evt_request( const request & evt ) {
       m_check_request = so_5::send_periodic< check_request >(
-     	   *this, ...); // Timer will be canceled automatically in
+         *this, ...); // Timer will be canceled automatically in
                       // the destructor of request_processor.
       ... 
    }
@@ -167,7 +167,7 @@ A delayed message will be canceled only if it is still under control of timer th
 
 For example, if the delay was 125ms and cancelation is initiated after 125ms after the call to `send_delayed()` there is a high probability that message will be delivered anyway.
 
-There is [so5extra](https://github.com/stiffstream/so5extra) project that contains the implementation of [revocable timers](https://bitbucket.org/sobjectizerteam/so5extra/wiki/so5extra-1.3-docs/tutorials/revocable_timers.md). That implementation guarantees that canceled message will be revoked even if it left the timer thread and is waiting in the event queue of the subscriber.
+There is [so5extra](https://github.com/stiffstream/so5extra) project that contains the implementation of [revocable timers](https://github.com/stiffstream/so5extra/wiki/so5extra-1.3-docs-Revocable-Timers.md). That implementation guarantees that canceled message will be revoked even if it left the timer thread and is waiting in the event queue of the subscriber.
 
 # Timer Thread
 

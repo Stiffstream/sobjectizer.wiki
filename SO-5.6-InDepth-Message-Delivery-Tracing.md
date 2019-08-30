@@ -273,22 +273,22 @@ But msg_tracing-filter can be changed at any time (while SObjectizer's Environme
 
 ```cpp
 so_5::launch([](so_5::environment_t & env) {...},
-	[](so_5::environment_params_t & params) {
-		params.message_delivery_tracer(
-			so_5::msg_tracing::std_cout_tracer());
-		params.message_delivery_tracer_filter(
-			so_5::msg_tracing::make_disable_all_filter());
-	});
+   [](so_5::environment_params_t & params) {
+      params.message_delivery_tracer(
+         so_5::msg_tracing::std_cout_tracer());
+      params.message_delivery_tracer_filter(
+         so_5::msg_tracing::make_disable_all_filter());
+   });
 ```
 
 And then we can change this filter to new one (for example to _enable-all_ filter):
 
 ```cpp
 void some_agent::on_some_event() {
-	// Trace messages can be enabled at this point.
-	so_environment().change_message_delivery_tracer_filter(
-		so_5::msg_tracing::make_enable_all_filter());
-	...
+   // Trace messages can be enabled at this point.
+   so_environment().change_message_delivery_tracer_filter(
+      so_5::msg_tracing::make_enable_all_filter());
+   ...
 }
 ```
 
@@ -301,11 +301,11 @@ The first one is the hardest. A filter must implement the `so_5::msg_tracing::fi
 ```cpp
 class my_filter : public so_5::msg_tracing::filter_t {
 public:
-	...
-	bool filter(
-		const so_5::msg_tracing::trace_data_t & td) noexcept override {
-		...
-	}
+   ...
+   bool filter(
+      const so_5::msg_tracing::trace_data_t & td) noexcept override {
+      ...
+   }
 };
 ```
 
@@ -313,26 +313,26 @@ An instance of that class must be created dynamically and set as msg_tracing-fil
 
 ```cpp
 so_5::launch([](so_5::environment_t & env) {...},
-	[](so_5::environment_params_t & params) {
-		params.message_delivery_tracer(
-			so_5::msg_tracing::std_cout_tracer());
-		params.message_delivery_tracer_filter(new my_filter{...});
-	});
+   [](so_5::environment_params_t & params) {
+      params.message_delivery_tracer(
+         so_5::msg_tracing::std_cout_tracer());
+      params.message_delivery_tracer_filter(new my_filter{...});
+   });
 ```
 
 The second way is much easier. A lambda-function can be used as a filter. This function must have a prototype similar to prototype of `filter_t::filter()` method. For example:
 
 ```cpp
 so_5::launch([](so_5::environment_t & env) {...},
-	[](so_5::environment_params_t & params) {
-		params.message_delivery_tracer(
-			so_5::msg_tracing::std_cout_tracer());
-		params.message_delivery_tracer_filter(
-			so_5::msg_tracing::make_filter(
-				[](so_5::msg_tracing::trace_data_t & td) noexcept {
-					...
-				}));
-	});
+   [](so_5::environment_params_t & params) {
+      params.message_delivery_tracer(
+         so_5::msg_tracing::std_cout_tracer());
+      params.message_delivery_tracer_filter(
+         so_5::msg_tracing::make_filter(
+            [](so_5::msg_tracing::trace_data_t & td) noexcept {
+               ...
+            }));
+   });
 ```
 
 ### Examples of Own Filters

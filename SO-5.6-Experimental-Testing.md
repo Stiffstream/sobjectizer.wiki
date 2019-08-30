@@ -123,19 +123,19 @@ Just before we go to the code of unit-test let's take a quick look at the very s
 ```cpp
 class logger_t final : public so_5::agent_t {
 public :
-	struct log_new_order {
-		std::string m_manager;
-		std::string m_id;
-	};
+   struct log_new_order {
+      std::string m_manager;
+      std::string m_id;
+   };
 
-	using so_5::agent_t::agent_t;
+   using so_5::agent_t::agent_t;
 
-	void so_define_agent() override {
-		so_subscribe_self().event( [](mhood_t<log_new_order> cmd) {
-			std::cout << "new order: manager=" << cmd->m_manager
-				<< ", id=" << cmd->m_id << std::endl;
-		} );
-	}
+   void so_define_agent() override {
+      so_subscribe_self().event( [](mhood_t<log_new_order> cmd) {
+         std::cout << "new order: manager=" << cmd->m_manager
+            << ", id=" << cmd->m_id << std::endl;
+      } );
+   }
 };
 ```
 
@@ -145,35 +145,35 @@ And there is the code of Manager agent:
 
 ```cpp
 class manager_t final : public so_5::agent_t {
-	const state_t st_free{ this, "free" };
-	const state_t st_busy{ this, "busy" };
+   const state_t st_free{ this, "free" };
+   const state_t st_busy{ this, "busy" };
 
-	const std::string m_name;
-	const so_5::mbox_t m_logger;
+   const std::string m_name;
+   const so_5::mbox_t m_logger;
 
 public:
-	struct new_order { 
-		std::string m_id;
-	};
+   struct new_order { 
+      std::string m_id;
+   };
 
-	manager_t( context_t ctx, std::string name, so_5::mbox_t logger )
-		:	so_5::agent_t{ std::move(ctx) }
-		,	m_name{ std::move(name) }
-		,	m_logger{ std::move(logger) }
-	{}
+   manager_t( context_t ctx, std::string name, so_5::mbox_t logger )
+      :  so_5::agent_t{ std::move(ctx) }
+      ,  m_name{ std::move(name) }
+      ,  m_logger{ std::move(logger) }
+   {}
 
-	void so_define_agent() override {
-		this >>= st_free;
+   void so_define_agent() override {
+      this >>= st_free;
 
-		st_free.event( &manager_t::on_new_order );
-	}
+      st_free.event( &manager_t::on_new_order );
+   }
 
 private:
-	void on_new_order( mhood_t<new_order> cmd ) {
-		this >>= st_busy;
+   void on_new_order( mhood_t<new_order> cmd ) {
+      this >>= st_busy;
 
-		so_5::send< logger_t::log_new_order >( m_logger, m_name, cmd->m_id );
-	}
+      so_5::send< logger_t::log_new_order >( m_logger, m_name, cmd->m_id );
+   }
 };
 ```
 
@@ -197,30 +197,30 @@ using namespace std::chrono_literals;
 
 TEST_CASE( "manager_logger" )
 {
-	tests::testing_env_t sobj;
+   tests::testing_env_t sobj;
 
-	logger_t * logger{};
-	manager_t * manager{};
-	sobj.environment().introduce_coop(
-		so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
-		[&](so_5::coop_t & coop) {
-			logger = coop.make_agent< logger_t >();
-			manager = coop.make_agent< manager_t >("Fred", logger->so_direct_mbox());
-		});
+   logger_t * logger{};
+   manager_t * manager{};
+   sobj.environment().introduce_coop(
+      so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
+      [&](so_5::coop_t & coop) {
+         logger = coop.make_agent< logger_t >();
+         manager = coop.make_agent< manager_t >("Fred", logger->so_direct_mbox());
+      });
 
-	sobj.scenario().define_step("order_received")
-		.impact<manager_t::new_order>(*manager, "000-0001/0")
-		.when(*manager & tests::reacts_to<manager_t::new_order>()
-				& tests::store_state_name("manager"));
+   sobj.scenario().define_step("order_received")
+      .impact<manager_t::new_order>(*manager, "000-0001/0")
+      .when(*manager & tests::reacts_to<manager_t::new_order>()
+            & tests::store_state_name("manager"));
 
-	sobj.scenario().define_step("order_logged")
-		.when(*logger & tests::reacts_to<logger_t::log_new_order>());
+   sobj.scenario().define_step("order_logged")
+      .when(*logger & tests::reacts_to<logger_t::log_new_order>());
 
-	sobj.scenario().run_for(100ms);
+   sobj.scenario().run_for(100ms);
 
-	REQUIRE(tests::completed() == sobj.scenario().result());
+   REQUIRE(tests::completed() == sobj.scenario().result());
 
-	REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
+   REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
 }
 ```
 Let's see what is going on here.
@@ -246,7 +246,7 @@ There is a test case that consists of the following sections:
 The first section is a declaration of a special testing environment that is necessary to running agents in a controlling way:
 
 ```cpp
-	tests::testing_env_t sobj;
+   tests::testing_env_t sobj;
 ```
 
 The class `testing_env_t` is very similar to `wrapped_env_t` -- it serves for the same purposes and has very similar API. The SObjectizer Environment is automatically started in the constructor of `testing_env_t` and automatically stopped in the destructor.
@@ -254,14 +254,14 @@ The class `testing_env_t` is very similar to `wrapped_env_t` -- it serves for th
 The second section is the creation of agents to be tested. There is nothing new for a SObjectizer's user:
 
 ```cpp
-	logger_t * logger{};
-	manager_t * manager{};
-	sobj.environment().introduce_coop(
-		so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
-		[&](so_5::coop_t & coop) {
-			logger = coop.make_agent< logger_t >();
-			manager = coop.make_agent< manager_t >("Fred", logger->so_direct_mbox());
-		});
+   logger_t * logger{};
+   manager_t * manager{};
+   sobj.environment().introduce_coop(
+      so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
+      [&](so_5::coop_t & coop) {
+         logger = coop.make_agent< logger_t >();
+         manager = coop.make_agent< manager_t >("Fred", logger->so_direct_mbox());
+      });
 ```
 
 Every agent will be an active object -- it will work on its own worker thread.
@@ -271,13 +271,13 @@ Please note that we need to have pointers to agents to be tested. Because of tha
 The third section is a definition of the testing scenario:
 
 ```cpp
-	sobj.scenario().define_step("order_received")
-		.impact<manager_t::new_order>(*manager, "000-0001/0")
-		.when(*manager & tests::reacts_to<manager_t::new_order>()
-				& tests::store_state_name("manager"));
+   sobj.scenario().define_step("order_received")
+      .impact<manager_t::new_order>(*manager, "000-0001/0")
+      .when(*manager & tests::reacts_to<manager_t::new_order>()
+            & tests::store_state_name("manager"));
 
-	sobj.scenario().define_step("order_logged")
-		.when(*logger & tests::reacts_to<logger_t::log_new_order>());
+   sobj.scenario().define_step("order_logged")
+      .when(*logger & tests::reacts_to<logger_t::log_new_order>());
 ```
 
 Every instance of `testing_env_t` already contains an instance of a testing scenario, there is no need to create scenario manually. This scenario instance is accessible via `testing_env_t::scenario()` method.
@@ -312,7 +312,7 @@ Then we define the next step of the scenario:
 
 ```cpp
 sobj.scenario().define_step("order_logged")
-	.when(*logger & tests::reacts_to<logger_t::log_new_order>());
+   .when(*logger & tests::reacts_to<logger_t::log_new_order>());
 ```
 
 This step is much simpler: we expect the only reaction to LogNewOrder that was sent to the direct mbox of Logger agent.
@@ -320,7 +320,7 @@ This step is much simpler: we expect the only reaction to LogNewOrder that was s
 The fourth section of that test case is the execution of the testing scenario:
 
 ```cpp
-	sobj.scenario().run_for(100ms);
+   sobj.scenario().run_for(100ms);
 ```
 
 We allow our testing scenario to work no more than 100ms. For the modern hardware, it is a big time (even if our test is executed inside some virtual machine like VirtualBox or VMWare), so we can expect that 100ms is enough.
@@ -330,9 +330,9 @@ Method `fun_for` returns when scenario completes or when the specified time elap
 The last, fifth section is a check for results of testing scenario execution:
 
 ```cpp
-	REQUIRE(tests::completed() == sobj.scenario().result());
+   REQUIRE(tests::completed() == sobj.scenario().result());
 
-	REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
+   REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
 ```
 
 First of all, we are checking the successful completion of the scenario.
@@ -352,31 +352,31 @@ struct ping final : so_5::signal_t {};
 struct pong final : so_5::signal_t {};
 
 class pinger_t final : public so_5::agent_t {
-	so_5::mbox_t m_target;
+   so_5::mbox_t m_target;
 public :
-	pinger_t( context_t ctx ) : so_5::agent_t{ std::move(ctx) } {
-		so_subscribe_self().event( [this](mhood_t<pong>) {
-			so_deregister_agent_coop_normally();
-		} );
-	}
+   pinger_t( context_t ctx ) : so_5::agent_t{ std::move(ctx) } {
+      so_subscribe_self().event( [this](mhood_t<pong>) {
+         so_deregister_agent_coop_normally();
+      } );
+   }
 
-	void set_target( const so_5::mbox_t & to ) { m_target = to; }
+   void set_target( const so_5::mbox_t & to ) { m_target = to; }
 
-	void so_evt_start() override {
-		so_5::send< ping >( m_target );
-	}
+   void so_evt_start() override {
+      so_5::send< ping >( m_target );
+   }
 };
 
 class ponger_t final : public so_5::agent_t {
-	so_5::mbox_t m_target;
+   so_5::mbox_t m_target;
 public :
-	ponger_t( context_t ctx ) : so_5::agent_t{ std::move(ctx) } {
-		so_subscribe_self().event( [this](mhood_t<ping>) {
-			so_5::send< pong >( m_target );
-		} );
-	}
+   ponger_t( context_t ctx ) : so_5::agent_t{ std::move(ctx) } {
+      so_subscribe_self().event( [this](mhood_t<ping>) {
+         so_5::send< pong >( m_target );
+      } );
+   }
 
-	void set_target( const so_5::mbox_t & to ) { m_target = to; }
+   void set_target( const so_5::mbox_t & to ) { m_target = to; }
 };
 ```
 
@@ -391,27 +391,27 @@ A test case for checking the behavior of Pinger/Ponger agents can look like:
 ```cpp
 TEST_CASE( "ping_pong" )
 {
-	tests::testing_env_t sobj;
+   tests::testing_env_t sobj;
 
-	pinger_t * pinger{};
-	ponger_t * ponger{};
-	sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
-		pinger = coop.make_agent< pinger_t >();
-		ponger = coop.make_agent< ponger_t >();
+   pinger_t * pinger{};
+   ponger_t * ponger{};
+   sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
+      pinger = coop.make_agent< pinger_t >();
+      ponger = coop.make_agent< ponger_t >();
 
-		pinger->set_target( ponger->so_direct_mbox() );
-		ponger->set_target( pinger->so_direct_mbox() );
-	});
+      pinger->set_target( ponger->so_direct_mbox() );
+      ponger->set_target( pinger->so_direct_mbox() );
+   });
 
-	sobj.scenario().define_step("ping")
-		.when(*ponger & tests::reacts_to<ping>());
+   sobj.scenario().define_step("ping")
+      .when(*ponger & tests::reacts_to<ping>());
 
-	sobj.scenario().define_step("pong")
-		.when(*pinger & tests::reacts_to<pong>());
+   sobj.scenario().define_step("pong")
+      .when(*pinger & tests::reacts_to<pong>());
 
-	sobj.scenario().run_for(100ms);
+   sobj.scenario().run_for(100ms);
 
-	REQUIRE(tests::completed() == sobj.scenario().result());
+   REQUIRE(tests::completed() == sobj.scenario().result());
 }
 ```
 
@@ -434,19 +434,19 @@ Note. The unfreeze of an agent is also performed when `testing_env_t` has to be 
 ```cpp
 TEST_CASE( "incomplete test case" )
 {
-	tests::testing_env_t sobj;
+   tests::testing_env_t sobj;
 
-	pinger_t * pinger{};
-	ponger_t * ponger{};
-	sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
-		pinger = coop.make_agent< pinger_t >();
-		ponger = coop.make_agent< ponger_t >();
+   pinger_t * pinger{};
+   ponger_t * ponger{};
+   sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
+      pinger = coop.make_agent< pinger_t >();
+      ponger = coop.make_agent< ponger_t >();
 
-		pinger->set_target( ponger->so_direct_mbox() );
-		ponger->set_target( pinger->so_direct_mbox() );
-	});
+      pinger->set_target( ponger->so_direct_mbox() );
+      ponger->set_target( pinger->so_direct_mbox() );
+   });
 //FIXME: write an actual code of test case.
-	return;
+   return;
 }
 ```
 
@@ -471,51 +471,51 @@ Let's try to check the behavior of Fork agent with that test case:
 ```cpp
 TEST_CASE( "fork" )
 {
-	class pseudo_philosopher_t final : public so_5::agent_t {
-	public:
-		pseudo_philosopher_t(context_t ctx) : so_5::agent_t{std::move(ctx)} {
-			so_subscribe_self()
-				.event([](mhood_t<msg_taken>) {})
-				.event([](mhood_t<msg_busy>) {});
-		}
-	};
+   class pseudo_philosopher_t final : public so_5::agent_t {
+   public:
+      pseudo_philosopher_t(context_t ctx) : so_5::agent_t{std::move(ctx)} {
+         so_subscribe_self()
+            .event([](mhood_t<msg_taken>) {})
+            .event([](mhood_t<msg_busy>) {});
+      }
+   };
 
-	tests::testing_env_t sobj;
+   tests::testing_env_t sobj;
 
-	so_5::agent_t * fork{};
-	so_5::agent_t * philosopher{};
-	sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
-		fork = coop.make_agent<fork_t>();
-		philosopher = coop.make_agent<pseudo_philosopher_t>();
-	});
+   so_5::agent_t * fork{};
+   so_5::agent_t * philosopher{};
+   sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
+      fork = coop.make_agent<fork_t>();
+      philosopher = coop.make_agent<pseudo_philosopher_t>();
+   });
 
-	sobj.scenario().define_step("put_when_free")
-		.impact<msg_put>(*fork)
-		.when(*fork & tests::ignores<msg_put>());
+   sobj.scenario().define_step("put_when_free")
+      .impact<msg_put>(*fork)
+      .when(*fork & tests::ignores<msg_put>());
 
-	sobj.scenario().define_step("take_when_free")
-		.impact<msg_take>(*fork, philosopher->so_direct_mbox())
-		.when_all(
-			*fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
-			*philosopher & tests::reacts_to<msg_taken>());
+   sobj.scenario().define_step("take_when_free")
+      .impact<msg_take>(*fork, philosopher->so_direct_mbox())
+      .when_all(
+         *fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
+         *philosopher & tests::reacts_to<msg_taken>());
 
-	sobj.scenario().define_step("take_when_taken")
-		.impact<msg_take>(*fork, philosopher->so_direct_mbox())
-		.when_all(
-			*fork & tests::reacts_to<msg_take>(),
-			*philosopher & tests::reacts_to<msg_busy>());
+   sobj.scenario().define_step("take_when_taken")
+      .impact<msg_take>(*fork, philosopher->so_direct_mbox())
+      .when_all(
+         *fork & tests::reacts_to<msg_take>(),
+         *philosopher & tests::reacts_to<msg_busy>());
 
-	sobj.scenario().define_step("put_when_taken")
-		.impact<msg_put>(*fork)
-		.when(
-			*fork & tests::reacts_to<msg_put>() & tests::store_state_name("fork"));
+   sobj.scenario().define_step("put_when_taken")
+      .impact<msg_put>(*fork)
+      .when(
+         *fork & tests::reacts_to<msg_put>() & tests::store_state_name("fork"));
 
-	sobj.scenario().run_for(100ms);
+   sobj.scenario().run_for(100ms);
 
-	REQUIRE(tests::completed() == sobj.scenario().result());
+   REQUIRE(tests::completed() == sobj.scenario().result());
 
-	REQUIRE("taken" == sobj.scenario().stored_state_name("take_when_free", "fork"));
-	REQUIRE("free" == sobj.scenario().stored_state_name("put_when_taken", "fork"));
+   REQUIRE("taken" == sobj.scenario().stored_state_name("take_when_free", "fork"));
+   REQUIRE("free" == sobj.scenario().stored_state_name("put_when_taken", "fork"));
 
 }
 ```
@@ -527,11 +527,11 @@ First of all Fork agent is intended to be used with Philosopher agent but we can
 ```cpp
 class pseudo_philosopher_t final : public so_5::agent_t {
 public:
-	pseudo_philosopher_t(context_t ctx) : so_5::agent_t{std::move(ctx)} {
-		so_subscribe_self()
-			.event([](mhood_t<msg_taken>) {})
-			.event([](mhood_t<msg_busy>) {});
-	}
+   pseudo_philosopher_t(context_t ctx) : so_5::agent_t{std::move(ctx)} {
+      so_subscribe_self()
+         .event([](mhood_t<msg_taken>) {})
+         .event([](mhood_t<msg_busy>) {});
+   }
 };
 ```
 
@@ -549,10 +549,10 @@ And yet another difference with test cases described above is `when_all` used to
 
 ```cpp
 sobj.scenario().define_step("take_when_free")
-	...
-	.when_all(
-		*fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
-		*philosopher & tests::reacts_to<msg_taken>());
+   ...
+   .when_all(
+      *fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
+      *philosopher & tests::reacts_to<msg_taken>());
 ```
 
 Method `when_all` tells that a step will be activated only when all triggers are activated. In that particular case for activation of step with name `take_when_free` it is necessary that:
@@ -564,37 +564,37 @@ Now we can speak about the test case itself. Fork agent has simple logic: when i
 
 ```cpp
 sobj.scenario().define_step("put_when_free")
-	.impact<msg_put>(*fork)
-	.when(*fork & tests::ignores<msg_put>());
+   .impact<msg_put>(*fork)
+   .when(*fork & tests::ignores<msg_put>());
 ```
 
 Fork agent should react to Take message when it is Free state. When it receives Take message it should change the state and should answer by Taken message. This is checked by `take_when_free` step:
 
 ```cpp
 sobj.scenario().define_step("take_when_free")
-	.impact<msg_take>(*fork, philosopher->so_direct_mbox())
-	.when_all(
-		*fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
-		*philosopher & tests::reacts_to<msg_taken>());
+   .impact<msg_take>(*fork, philosopher->so_direct_mbox())
+   .when_all(
+      *fork & tests::reacts_to<msg_take>() & tests::store_state_name("fork"),
+      *philosopher & tests::reacts_to<msg_taken>());
 ```
 
 Then, when Fork agent in Taken state it should handle repeated Take messages different way: it should respond with Busy message. We check this by `take_when_taken` step:
 
 ```cpp
 sobj.scenario().define_step("take_when_taken")
-	.impact<msg_take>(*fork, philosopher->so_direct_mbox())
-	.when_all(
-		*fork & tests::reacts_to<msg_take>(),
-		*philosopher & tests::reacts_to<msg_busy>());
+   .impact<msg_take>(*fork, philosopher->so_direct_mbox())
+   .when_all(
+      *fork & tests::reacts_to<msg_take>(),
+      *philosopher & tests::reacts_to<msg_busy>());
 ```
 
 And the last step is checking of reaction to Put message in Taken state:
 
 ```cpp
 sobj.scenario().define_step("put_when_taken")
-	.impact<msg_put>(*fork)
-	.when(
-		*fork & tests::reacts_to<msg_put>() & tests::store_state_name("fork"));
+   .impact<msg_put>(*fork)
+   .when(
+      *fork & tests::reacts_to<msg_put>() & tests::store_state_name("fork"));
 ```
 
 To complete the test case we check names of states stored at `take_when_free` and `put_when_taken` steps because Fork agent is expected to change its states on those steps.
@@ -616,69 +616,69 @@ The whole test case will look like:
 ```cpp
 TEST_CASE( "philosopher (takes both forks)" )
 {
-	tests::testing_env_t sobj{
-		[](so_5::environment_params_t & params) {
-			params.message_delivery_tracer(
-					so_5::msg_tracing::std_cout_tracer());
-		}
-	};
+   tests::testing_env_t sobj{
+      [](so_5::environment_params_t & params) {
+         params.message_delivery_tracer(
+               so_5::msg_tracing::std_cout_tracer());
+      }
+   };
 
-	so_5::agent_t * philosopher{};
-	so_5::agent_t * left_fork{};
-	so_5::agent_t * right_fork{};
+   so_5::agent_t * philosopher{};
+   so_5::agent_t * left_fork{};
+   so_5::agent_t * right_fork{};
 
-	sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
-		left_fork = coop.make_agent<fork_t>();
-		right_fork = coop.make_agent<fork_t>();
-		philosopher = coop.make_agent<philosopher_t>(
-			"philosopher",
-			left_fork->so_direct_mbox(),
-			right_fork->so_direct_mbox());
-	});
+   sobj.environment().introduce_coop([&](so_5::coop_t & coop) {
+      left_fork = coop.make_agent<fork_t>();
+      right_fork = coop.make_agent<fork_t>();
+      philosopher = coop.make_agent<philosopher_t>(
+         "philosopher",
+         left_fork->so_direct_mbox(),
+         right_fork->so_direct_mbox());
+   });
 
-	auto scenario = sobj.scenario();
+   auto scenario = sobj.scenario();
 
-	scenario.define_step("stop_thinking")
-		.when( *philosopher
-				& tests::reacts_to<philosopher_t::msg_stop_thinking>()
-				& tests::store_state_name("philosopher") )
-		.constraints( tests::not_before(250ms) );
+   scenario.define_step("stop_thinking")
+      .when( *philosopher
+            & tests::reacts_to<philosopher_t::msg_stop_thinking>()
+            & tests::store_state_name("philosopher") )
+      .constraints( tests::not_before(250ms) );
 
-	scenario.define_step("take_left")
-		.when( *left_fork & tests::reacts_to<msg_take>() );
+   scenario.define_step("take_left")
+      .when( *left_fork & tests::reacts_to<msg_take>() );
 
-	scenario.define_step("left_taken")
-		.when( *philosopher
-				& tests::reacts_to<msg_taken>()
-				& tests::store_state_name("philosopher") );
+   scenario.define_step("left_taken")
+      .when( *philosopher
+            & tests::reacts_to<msg_taken>()
+            & tests::store_state_name("philosopher") );
 
-	scenario.define_step("take_right")
-		.when( *right_fork & tests::reacts_to<msg_take>() );
+   scenario.define_step("take_right")
+      .when( *right_fork & tests::reacts_to<msg_take>() );
 
-	scenario.define_step("right_taken")
-		.when( *philosopher
-				& tests::reacts_to<msg_taken>()
-				& tests::store_state_name("philosopher") );
+   scenario.define_step("right_taken")
+      .when( *philosopher
+            & tests::reacts_to<msg_taken>()
+            & tests::store_state_name("philosopher") );
 
-	scenario.define_step("stop_eating")
-		.when( *philosopher
-				& tests::reacts_to<philosopher_t::msg_stop_eating>()
-				& tests::store_state_name("philosopher") )
-		.constraints( tests::not_before(250ms) );
+   scenario.define_step("stop_eating")
+      .when( *philosopher
+            & tests::reacts_to<philosopher_t::msg_stop_eating>()
+            & tests::store_state_name("philosopher") )
+      .constraints( tests::not_before(250ms) );
 
-	scenario.define_step("return_forks")
-		.when_all( 
-				*left_fork & tests::reacts_to<msg_put>(),
-				*right_fork & tests::reacts_to<msg_put>() );
+   scenario.define_step("return_forks")
+      .when_all( 
+            *left_fork & tests::reacts_to<msg_put>(),
+            *right_fork & tests::reacts_to<msg_put>() );
 
-	scenario.run_for(1s);
+   scenario.run_for(1s);
 
-	REQUIRE(tests::completed() == scenario.result());
+   REQUIRE(tests::completed() == scenario.result());
 
-	REQUIRE("wait_left" == scenario.stored_state_name("stop_thinking", "philosopher"));
-	REQUIRE("wait_right" == scenario.stored_state_name("left_taken", "philosopher"));
-	REQUIRE("eating" == scenario.stored_state_name("right_taken", "philosopher"));
-	REQUIRE("thinking" == scenario.stored_state_name("stop_eating", "philosopher"));
+   REQUIRE("wait_left" == scenario.stored_state_name("stop_thinking", "philosopher"));
+   REQUIRE("wait_right" == scenario.stored_state_name("left_taken", "philosopher"));
+   REQUIRE("eating" == scenario.stored_state_name("right_taken", "philosopher"));
+   REQUIRE("thinking" == scenario.stored_state_name("stop_eating", "philosopher"));
 }
 ```
 
@@ -688,10 +688,10 @@ The first one is usage of another constructor of `testing_env_t` class:
 
 ```cpp
 tests::testing_env_t sobj{
-	[](so_5::environment_params_t & params) {
-		params.message_delivery_tracer(
-				so_5::msg_tracing::std_cout_tracer());
-	}
+   [](so_5::environment_params_t & params) {
+      params.message_delivery_tracer(
+            so_5::msg_tracing::std_cout_tracer());
+   }
 };
 ```
 
@@ -701,10 +701,10 @@ The second thing we have to mention is usage of `constraints` method:
 
 ```cpp
 scenario.define_step("stop_thinking")
-	.when( *philosopher
-			& tests::reacts_to<philosopher_t::msg_stop_thinking>()
-			& tests::store_state_name("philosopher") )
-	.constraints( tests::not_before(250ms) );
+   .when( *philosopher
+         & tests::reacts_to<philosopher_t::msg_stop_thinking>()
+         & tests::store_state_name("philosopher") )
+   .constraints( tests::not_before(250ms) );
 ```
 
 This method allows setting some constraints for a step. The step can be activated only when all specified constraints are fulfilled.
@@ -713,8 +713,8 @@ There are two constraints that can be used: `not_before` and `not_after`. They c
 
 ```cpp
 scenario.define_step(...)
-	.constraints(tests::not_before(250ms), tests::not_after(1250ms))
-	...;
+   .constraints(tests::not_before(250ms), tests::not_after(1250ms))
+   ...;
 ```
 
 but SObjectizer doesn't check the correctness of `not_before` and `not_after` pair. It means that one can write `not_before(1s)` with `not_after(250ms)` and this won't be detected as an error by SObjectizer.
@@ -723,10 +723,10 @@ When we define a step with some constraints, like this one:
 
 ```cpp
 scenario.define_step("stop_thinking")
-	.when( *philosopher
-			& tests::reacts_to<philosopher_t::msg_stop_thinking>()
-			& tests::store_state_name("philosopher") )
-	.constraints( tests::not_before(std::chrono::milliseconds(250)) );
+   .when( *philosopher
+         & tests::reacts_to<philosopher_t::msg_stop_thinking>()
+         & tests::store_state_name("philosopher") )
+   .constraints( tests::not_before(std::chrono::milliseconds(250)) );
 ```
 
 then SObjectizer will check constraints first and only then if constraints are fulfilled, step's triggers will be checked. For example, if message StopThinking arrives before 250ms the trigger for step `stop_thinking` won't be activated.
@@ -742,11 +742,11 @@ and want to use them as triggers for sequential steps with constraints `not_befo
 
 ```cpp
 scenario.define_step("first")
-	.constraints( tests::not_before(150ms) )
-	.when( first_agent & tests::reacts_to<some_message>() );
+   .constraints( tests::not_before(150ms) )
+   .when( first_agent & tests::reacts_to<some_message>() );
 scenario.define_step("second")
-	.constraints( tests::not_before(100ms) )
-	.when( second_agent & tests::reacts_to<some_message>() );
+   .constraints( tests::not_before(100ms) )
+   .when( second_agent & tests::reacts_to<some_message>() );
 ```
 
 Please note that additional care should be taken when timeouts are used. For example, if we have something like that:
@@ -754,11 +754,11 @@ Please note that additional care should be taken when timeouts are used. For exa
 ```cpp
 // Define scenario.
 scenario.define_step("first")
-	.constraints( tests::not_before(150ms) ) // Point (3).
-	.when( first_agent & tests::reacts_to<some_message>() );
+   .constraints( tests::not_before(150ms) ) // Point (3).
+   .when( first_agent & tests::reacts_to<some_message>() );
 scenario.define_step("second")
-	.constraints( tests::not_before(100ms) )
-	.when( second_agent & tests::reacts_to<some_message>() );
+   .constraints( tests::not_before(100ms) )
+   .when( second_agent & tests::reacts_to<some_message>() );
 // Point (1). Initiate some actions those should impact our scenario.
 so_5::send_delayed<some_message>(first_agent, 150ms, ...);
 so_5::send_delayed<some_message>(second_agent, 250ms, ...);

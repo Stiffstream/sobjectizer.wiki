@@ -82,14 +82,14 @@ so_5::send<msg_with_c_array>(some_target, std::initializer_list{1, 2, 3, 4, 5, 6
 it doesn't help because the compiler will report an error in the constructor of `so_5::user_type_message_t`. To avoid that error it is necessary to explicitly define a constructor for `msg_with_c_array` that accepts `std::initializer_list` and `int`:
 ```cpp
 struct msg_with_c_array {
-	int data_[8];
-	int len_;
+   int data_[8];
+   int len_;
 
-	msg_with_c_array(std::initializer_list<int> data, int len)
-		:	len_{len}
-	{
-		std::copy(std::begin(data), std::end(data), std::begin(data_));
-	}
+   msg_with_c_array(std::initializer_list<int> data, int len)
+      :  len_{len}
+   {
+      std::copy(std::begin(data), std::end(data), std::begin(data_));
+   }
 };
 ```
 In that case the call:
@@ -101,8 +101,8 @@ Well be compiled successfully.
 But it is much easier to use `std::array` instead of plain-C arrays:
 ```cpp
 struct msg_with_array {
-	std::array<int, 8> data_;
-	int len_;
+   std::array<int, 8> data_;
+   int len_;
 };
 ```
 In that case we can write like that:

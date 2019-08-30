@@ -19,23 +19,23 @@ As a very simple example we provide a rather trivial implementation of event_que
 
 ```cpp
 class demo_event_queue_hook final : public so_5::event_queue_hook_t {
-	logger & sink_;
+   logger & sink_;
 
 public:
-	demo_event_queue_hook(logger & sink) : sink_{sink} {}
+   demo_event_queue_hook(logger & sink) : sink_{sink} {}
 
-	[[nodiscard]]
-	so_5::event_queue_t * on_bind(
-			so_5::agent_t * /*agent*/,
-			so_5::event_queue_t * original_queue ) noexcept override {
-		return new event_queue_logging_proxy{original_queue, sink_};
-	}
+   [[nodiscard]]
+   so_5::event_queue_t * on_bind(
+         so_5::agent_t * /*agent*/,
+         so_5::event_queue_t * original_queue ) noexcept override {
+      return new event_queue_logging_proxy{original_queue, sink_};
+   }
 
-	void on_unbind(
-			so_5::agent_t * /*agent*/,
-			so_5::event_queue_t * queue ) noexcept override {
-		delete queue;
-	}
+   void on_unbind(
+         so_5::agent_t * /*agent*/,
+         so_5::event_queue_t * queue ) noexcept override {
+      delete queue;
+   }
 };
 ```
 
@@ -43,31 +43,31 @@ Where `event_queue_logging_proxy` can looks like:
 
 ```cpp
 class event_queue_logging_proxy final : public so_5::event_queue_t {
-	so_5::event_queue_t * actual_queue_;
-	logger & sink_;
+   so_5::event_queue_t * actual_queue_;
+   logger & sink_;
 
 public:
-	event_queue_logging_proxy(
-			so_5::event_queue_t * actual_queue,
-			logger & sink)
-		: actual_queue_{actual_queue}
-		, sink_{sink}
-	{
-		sink_.log("logging_proxy=", this, " created");
-	}
-	~event_queue_logging_proxy() override {
-		sink_.log("logging_proxy=", this, " destroyed");
-	}
+   event_queue_logging_proxy(
+         so_5::event_queue_t * actual_queue,
+         logger & sink)
+      : actual_queue_{actual_queue}
+      , sink_{sink}
+   {
+      sink_.log("logging_proxy=", this, " created");
+   }
+   ~event_queue_logging_proxy() override {
+      sink_.log("logging_proxy=", this, " destroyed");
+   }
 
-	void push(so_5::execution_demand_t demand) override {
-		sink_.log("logging_proxy=", this,
-				", receiver_ptr=", demand.m_receiver,
-				", mbox_id=", demand.m_mbox_id,
-				", msg_type=", demand.m_msg_type.name(),
-				", limit_block=", demand.m_limit,
-				", msg_ptr=", demand.m_message_ref.get());
-		actual_queue_->push(std::move(demand));
-	}
+   void push(so_5::execution_demand_t demand) override {
+      sink_.log("logging_proxy=", this,
+            ", receiver_ptr=", demand.m_receiver,
+            ", mbox_id=", demand.m_mbox_id,
+            ", msg_type=", demand.m_msg_type.name(),
+            ", limit_block=", demand.m_limit,
+            ", msg_ptr=", demand.m_message_ref.get());
+      actual_queue_->push(std::move(demand));
+   }
 };
 ```
 
@@ -75,21 +75,21 @@ This event_queue_hook can be passed to SObjectizer Environment this way:
 
 ```cpp
 int main() {
-	logger sink("_event_queue_trace.log");
-	demo_event_queue_hook hook{sink};
+   logger sink("_event_queue_trace.log");
+   demo_event_queue_hook hook{sink};
 
-	so_5::launch([](so_5::environment_t & env) {
-			env.introduce_coop([](so_5::coop_t & coop) {
-					coop.make_agent<parent_agent>();
-				});
-		},
-		[&](so_5::environment_params_t & params) {
-			params.event_queue_hook(
-					so_5::event_queue_hook_unique_ptr_t{
-							&hook,
-							so_5::event_queue_hook_t::noop_deleter});
+   so_5::launch([](so_5::environment_t & env) {
+         env.introduce_coop([](so_5::coop_t & coop) {
+               coop.make_agent<parent_agent>();
+            });
+      },
+      [&](so_5::environment_params_t & params) {
+         params.event_queue_hook(
+               so_5::event_queue_hook_unique_ptr_t{
+                     &hook,
+                     so_5::event_queue_hook_t::noop_deleter});
 
-		});
+      });
 }
 ```
 
@@ -99,19 +99,19 @@ We can also create an instance of `demo_event_queue_hook` as dynamic object. In 
 
 ```cpp
 int main() {
-	logger sink("_event_queue_trace.log");
+   logger sink("_event_queue_trace.log");
 
-	so_5::launch([](so_5::environment_t & env) {
-			env.introduce_coop([](so_5::coop_t & coop) {
-					coop.make_agent<parent_agent>();
-				});
-		},
-		[&](so_5::environment_params_t & params) {
-			params.event_queue_hook(
-					so_5::make_event_queue_hook<demo_event_queue_hook>(
-							so_5::event_queue_hook_t::default_deleter,
-							sink));
-		});
+   so_5::launch([](so_5::environment_t & env) {
+         env.introduce_coop([](so_5::coop_t & coop) {
+               coop.make_agent<parent_agent>();
+            });
+      },
+      [&](so_5::environment_params_t & params) {
+         params.event_queue_hook(
+               so_5::make_event_queue_hook<demo_event_queue_hook>(
+                     so_5::event_queue_hook_t::default_deleter,
+                     sink));
+      });
 }
 ```
 

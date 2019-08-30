@@ -43,19 +43,19 @@ Interface `abstract_message_box_t` has been changed in v.5.6.0. Because of that 
 ```cpp
 class some_agent final : public so_5::agent_t
 {
-	// A message to be send by this agent.
-	class do_something { ... };
+   // A message to be send by this agent.
+   class do_something { ... };
 
-	// A single preallocated instance of that message.
-	so_5::message_holder_t<do_something> msg_;
-	...
-	void on_some_cmd(mhood_t<some_command> cmd) {
-		...
-		// The preallocated message should be sent to someone.
-		so_5::send(cmd->target_, msg_);
-		...
-	}
-	...
+   // A single preallocated instance of that message.
+   so_5::message_holder_t<do_something> msg_;
+   ...
+   void on_some_cmd(mhood_t<some_command> cmd) {
+      ...
+      // The preallocated message should be sent to someone.
+      so_5::send(cmd->target_, msg_);
+      ...
+   }
+   ...
 };
 ```
 This class can also be used for storing a received message:
