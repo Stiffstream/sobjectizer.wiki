@@ -1,6 +1,4 @@
-**NOTE. This page is under construction!**
-
-This page describes changes and new features of v.5.6.0.
+This page describes changes and new features of v.5.6.1.
 
 # Extensible-select is added
 
@@ -30,3 +28,24 @@ void wait_for_ack(const std::vector<so_5::mchain_t> & chains) {
 }
 ```
 **NOTE.** Extensible-select object returned by `make_extensible_select` is thread-safe. It means that `add_select_cases` can be called from the different threads at the same time. But if that object is passed to `select()` function it can't be modified or passed to another call to `select()` until the first `select()` finishes its work.
+
+# Refactored implementation of prepared-select
+
+A problem in the implementation of *prepared-select* was found: the usage of `prepared-select` instance in several calls to `select()` at the same time was allowed and could lead to undefined behavior. For example, in that scenario:
+```cpp
+auto sel = so_5::prepare_select(so_5::from_all().handle_n(10),
+   case_(ch1, ...),
+   case_(ch2, ...),
+   ...);
+std::thread worker_one([&] {
+   so_5::select(sel); // One parallel call to select().
+   ...
+});
+std::thread worker_two([&] {
+   so_5::select(sel); // Second parallel call to select().
+   ...
+});
+```
+parallel calls to `select()` can lead to data damages because of data-races or even to dereferencing of dangling pointers.
+
+Since v.5.6.1 simultaneous calls to `select()` on the same *prepared-select* object are controlled. If a new call to `select()` is detected while the previous call to `select()` is still active then an exception is thrown. 
