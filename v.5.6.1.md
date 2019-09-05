@@ -4,7 +4,7 @@ This page describes changes and new features of v.5.6.0.
 
 # Extensible-select is added
 
-There was a problem with `select()` function in the previous versions of SObjectizer: `select()` or `prepare_select()` required that list of mchains to listen was known at the compile time. For example, this code was OK:
+There was an issue with `select()` function in the previous versions of SObjectizer: `select()` or `prepare_select()` required that list of mchains to listen was known at the compile time. For example, this code was OK:
 ```cpp
 void wait_for_ack(so_5::mchain_t ch1, so_5::mchain_t ch2, so_5::mchain_t ch3) {
    so_5::select(so_5::from_all().handle_n(1),
