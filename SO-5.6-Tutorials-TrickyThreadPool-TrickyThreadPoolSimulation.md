@@ -45,7 +45,7 @@ It means that we have got the desired result. And now we can discuss the impleme
 
 # The implementation of tricky_thread_pool dispatcher
 
-The whole source code of tricky_thread_pool dispatcher implementation can be found [here](https://bitbucket.org/sobjectizerteam/so5_tricky_thread_pool_disp_en/src/default/dev/tricky_disp_case/main.cpp). Below we'll discuss the main points of that implementation.
+The whole source code of tricky_thread_pool dispatcher implementation can be found [here](https://github.com/Stiffstream/so5_tricky_thread_pool_disp_en/blob/master/dev/tricky_disp_case/main.cpp). Below we'll discuss the main points of that implementation.
 
 ## Interfaces behind a dispatcher
 

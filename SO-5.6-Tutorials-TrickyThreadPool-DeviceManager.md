@@ -1,6 +1,6 @@
 # Intro
 
-In this section, we'll discuss the main moments in the implementation of `a_device_manager_t` agent. Other details can be found in [the source code of that agent](https://bitbucket.org/sobjectizerteam/so5_tricky_thread_pool_disp_en/src/default/dev/common/a_device_manager.hpp).
+In this section, we'll discuss the main moments in the implementation of `a_device_manager_t` agent. Other details can be found in [the source code of that agent](https://github.com/Stiffstream/so5_tricky_thread_pool_disp_en/blob/master/dev/common/a_device_manager.hpp).
 
 # The main logic
 

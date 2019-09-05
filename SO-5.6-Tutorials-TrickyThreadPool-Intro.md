@@ -18,4 +18,4 @@ The description of the example contains several parts:
 
 # The example's source code
 
-The source code of the described example can be found in a separate repository: [so5_tricky_thread_pool_disp_en](https://bitbucket.org/sobjectizerteam/so5_tricky_thread_pool_disp_en).
+The source code of the described example can be found in a separate repository: [so5_tricky_thread_pool_disp_en](https://github.com/stiffstream/so5_tricky_thread_pool_disp_en).

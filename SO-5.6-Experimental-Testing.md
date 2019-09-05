@@ -110,7 +110,7 @@ And yet another time: a testing scenario completes only when all steps are activ
 
 It seems that speaking about unit-testing of agents will be much easier with some simple examples at hands. Let's start with a very simple case and then go to more and more complex cases.
 
-All the examples described below can be found in the following repository: [so5_testing_demo](https://bitbucket.org/sobjectizerteam/so5_testing_demo).
+All the examples described below can be found in the following repository: [so5_testing_demo](https://github.com/stiffstream/so5_testing_demo).
 
 ## Manager And Logger Example
 
@@ -456,7 +456,7 @@ Pinger/Ponger agents will be unfrozen on `return` statement.
 
 Another example is a classical concurrent programming problem: [Dining Philosophers](https://en.wikipedia.org/wiki/Dining_philosophers_problem).
 
-One solution on that problem implemented by using SObjectizer agents can be found [here](https://bitbucket.org/sobjectizerteam/so5_testing_demo/src/default/dev/dining_philosophers/agents.hpp). There are two types of agents: Fork for the representation a resource and Philosopher for the representation of a resource consumer. We will not show the source code of those agent types here. Agents' logic will be briefly described in the corresponding sections below.
+One solution on that problem implemented by using SObjectizer agents can be found [here](https://github.com/Stiffstream/so5_testing_demo/blob/master/dev/dining_philosophers/agents.hpp). There are two types of agents: Fork for the representation a resource and Philosopher for the representation of a resource consumer. We will not show the source code of those agent types here. Agents' logic will be briefly described in the corresponding sections below.
 
 ### A Test Case For Fork Agent
 
