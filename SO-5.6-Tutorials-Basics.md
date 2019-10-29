@@ -1030,7 +1030,7 @@ class B : public so_5::agent_t {
 };
 ```
 
-Mutable messages can be sent to MPMS mboxes or mchains. But they can't be sent to MPMC mboxes (an exception will be thrown at such attempt).
+Mutable messages can be sent to MPSC mboxes or mchains. But they can't be sent to MPMC mboxes (an exception will be thrown at such attempt).
 
 Mutable messages can be sent as a delayed message. But they can't be sent as periodic messages.
 
