@@ -222,7 +222,7 @@ A named mbox can be created (or a reference to already created mbox is obtained)
 
 The choice between anonymous or named mboxes mainly depends on the possibility to pass mbox-reference to agent's constructor. If it is possible then anonymous mboxes could be a better choice. For example, if there are two agents which are constructed at the same time and should pass messages to each other then anonymous mboxes is the simplest case:
 
-```
+```cpp
 // Pinger agent. Should have its own mbox and mbox of ponger agent.
 class a_pinger_t : public so_5::agent_t
   {
@@ -922,9 +922,9 @@ Message chain looks almost like mbox for agents. An agent can send messages to m
 In the following example, an agent of type `data_reader` reads data samples from some source and passes them to a mchain as instances of type `data_sample`. This mchain is being read outside of SObjectizer Environment by the help of `so_5::receive` function:
 
 ```cpp
-class data_producer : public so_5::agent_t {
+class data_reader : public so_5::agent_t {
 public:
-    data_producer(context_t ctx, so_5::mchain_t data_ch)
+    data_reader(context_t ctx, so_5::mchain_t data_ch)
         : so_5::agent_t{ctx}, m_data_ch{std::move(data_ch)}
     {}
     ...
