@@ -76,9 +76,9 @@ In the previous versions of SObjectizer `select()` returned a value of type `mch
 
 ```cpp
 class mchain_select_result_t {
-   public :
-      mchain_select_result_t() noexcept;
-      mchain_select_result_t(
+public :
+   mchain_select_result_t() noexcept;
+   mchain_select_result_t(
          std::size_t extracted,
          std::size_t handled,
          std::size_t sent,
