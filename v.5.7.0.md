@@ -52,6 +52,24 @@ select(from_all().handle_n(3),
 ```
 This call to `select()` returns only when all three messages are sent to the corresponding chains (or if some chain is closed).
 
+Note that modificators like `empty_timeout()`, `no_wait_on_empty()` and `total_time()` are supported for `select()` with `send_case()`:
+```cpp
+using namespace so_5;
+
+// Return immediately if all chains are full.
+select(from_all().handle_n(3).no_wait_on_empty(),
+   send_case(ch1, message_holder_t<first_message>::make(...), []{...}),
+   send_case(ch2, message_holder_t<second_message>::make(...), []{...}),
+   send_case(ch3, message_holder_t<third_message>::make(...), []{...}));
+
+// Wait no more than 3s.
+select(from_all().handle_n(3).total_time(3s),
+   send_case(ch1, message_holder_t<first_message>::make(...), []{...}),
+   send_case(ch2, message_holder_t<second_message>::make(...), []{...}),
+   send_case(ch3, message_holder_t<third_message>::make(...), []{...}));
+```
+Usage of `no_wait_on_empty()` or `empty_timeout()` for send-cases may look contradictory but those names are kept for compatibility reasons.
+
 ## select() returns mchain_select_result_t instead of mchain_receive_result_t
 
 **TO BE WRITTEN!**
