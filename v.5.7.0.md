@@ -119,6 +119,7 @@ do {
 }
 while(0 != select_result.handled()); // or while(select_result.was_handled());
 ```
+# A fix for enveloped messages and transfer_to_state(), and suppress() helpers
 
 **TO BE WRITTEN!**
 
