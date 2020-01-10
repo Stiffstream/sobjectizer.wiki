@@ -146,7 +146,7 @@ The message `distribution_started` is sent in the beginning of each cycle of mon
 
 These two messages simplify the scenarios of run-time monitoring data processing which require information about the moments of the cycle begin/end. For example to update information on the charts or to fixate the transaction with new data in DB.
 
-Below is the example of an agent that initiates the distribution of monitoring information 3 times per second and then processes only messages with information about request queues length on worker threads running in SObjectizer Environment dispatchers (to filter the required messages the [delivery_filters](indepth_delivery_filters.md) mechanism is used).
+Below is the example of an agent that initiates the distribution of monitoring information 3 times per second and then processes only messages with information about request queues length on worker threads running in SObjectizer Environment dispatchers (to filter the required messages the [delivery_filters](SO-5.6-InDepth-Delivery-Filters) mechanism is used).
 
 ```cpp
 // Agent for receiving run-time monitoring information.
