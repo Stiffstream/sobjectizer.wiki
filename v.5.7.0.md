@@ -72,5 +72,53 @@ Usage of `no_wait_on_empty()` or `empty_timeout()` for send-cases may look contr
 
 ## select() returns mchain_select_result_t instead of mchain_receive_result_t
 
+In the previous versions of SObjectizer `select()` returned a value of type `mchain_receive_result_t`. Since v.5.7.0 `select()` returns an instance of a new type `mchain_select_result_t`. This new type has the following public interface:
+
+```cpp
+class mchain_select_result_t {
+   public :
+      mchain_select_result_t() noexcept;
+      mchain_select_result_t(
+         std::size_t extracted,
+         std::size_t handled,
+         std::size_t sent,
+         std::size_t closed ) noexcept;
+
+   [[nodiscard]] std::size_t extracted() const noexcept;
+   [[nodiscard]] std::size_t handled() const noexcept;
+   [[nodiscard]] std::size_t sent() const noexcept;
+   [[nodiscard]] std::size_t closed() const noexcept;
+
+   [[nodiscard]] bool was_extracted() const noexcept;
+   [[nodiscard]] bool was_handled() const noexcept;
+   [[nodiscard]] bool was_sent() const noexcept;
+   [[nodiscard]] bool was_closed() const noexcept;
+   [[nodiscard]] bool was_sent_or_received() const noexcept;
+};
+```
+
+It means that fragments like that:
+```cpp
+using namespace so_5;
+
+mchain_receive_result_t select_result;
+do {
+   select_result = select(...);
+   ...
+}
+while(0 != select_result.handled());
+```
+should be rewritten that way:
+```cpp
+using namespace so_5;
+
+mchain_select_result_t select_result;
+do {
+   select_result = select(...);
+   ...
+}
+while(0 != select_result.handled()); // or while(select_result.was_handled());
+```
+
 **TO BE WRITTEN!**
 
