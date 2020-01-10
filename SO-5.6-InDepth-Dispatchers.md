@@ -473,7 +473,7 @@ env.introduce_coop(
 
 ## prio_one_thread::strictly_ordered Dispatcher
 
-**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](indepth_agent_priorities.md) section.*
+**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](SO-5.6-InDepth-Agent-Priorities) section.*
 
 prio_one_thread::strictly_ordered dispatcher allows for events of high priority agents to block events of low priority agents. It means that events queue is always strictly ordered: events for agents with high priority are placed before events for agents with lower priority.
 
@@ -506,7 +506,7 @@ env.introduce_coop(
 
 ## prio_one_thread::quoted_round_robin Dispatcher
 
-**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](indepth_agent_priorities.md) section.*
+**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](SO-5.6-InDepth-Agent-Priorities) section.*
 
 prio_one_thread::quoted_round_robin dispatcher works on round-robin principle. It allows specifying the maximum count of events to be processed consequently for the specified priority. After processing that count of events dispatcher switches to processing events of lower priority even if there are yet more events of higher priority to be processed.
 
@@ -544,7 +544,7 @@ env.introduce_coop(
 
 ## prio_dedicated_threads::one_per_prio Dispatcher
 
-**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](indepth_agent_priorities.md) section.*
+**NOTE.** *This is just a brief overview of that dispatcher type. For more information see [Agent's priorities](SO-5.7-InDepth-Agent-Priorities) section.*
 
 prio_dedicated_threads::one_per_prio dispatcher creates a single dedicated thread for every priority. It means that events for agents with priority p7 will be handled on a different thread than events for agents with, for example, priority p6.
 
