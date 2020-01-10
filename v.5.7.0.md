@@ -9,6 +9,8 @@ There is a set of significant changes for the `select()` function in v.5.7.0 and
 Helper function `case_()` that describes receive-case for `select()` was removed. The similar function but with new name `receive_case()` is introduced in v.5.7.0. Because of that fragments like that:
 
 ```cpp
+using namespace so_5;
+
 select(from_all().handle_n(1),
    case_(ch1, ...),
    case_(ch2, ...),
@@ -17,6 +19,8 @@ select(from_all().handle_n(1),
 should be rewritten that way:
 
 ```cpp
+using namespace so_5;
+
 select(from_all().handle_n(1),
    receive_case(ch1, ...),
    receive_case(ch2, ...),
@@ -24,6 +28,29 @@ select(from_all().handle_n(1),
 ```
 
 ## select() now supports sending of messages
+
+Since v.5.7.0 SObjectizer's `select()` supports sending of messages. For example:
+
+```cpp
+using namespace so_5;
+
+select(from_all().handle_n(1),
+   send_case(ch1, message_holder_t<outgoing_msg>::make(...), []{...}),
+   receive_case(ch2, [](mhood_t<incoming_msg> cmd) {...}));
+```
+This call to `select()` performs sending a message of type `outgoing_msg` into `ch1` or receiving a message of type `incoming_msg` from `ch2`.
+
+SObjectizer's `select()` can handle sending to several chains:
+
+```cpp
+using namespace so_5;
+
+select(from_all().handle_n(3),
+   send_case(ch1, message_holder_t<first_message>::make(...), []{...}),
+   send_case(ch2, message_holder_t<second_message>::make(...), []{...}),
+   send_case(ch3, message_holder_t<third_message>::make(...), []{...}));
+```
+This call to `select()` returns only when all three messages are sent to the corresponding chains (or if some chain is closed).
 
 ## select() returns mchain_select_result_t instead of mchain_receive_result_t
 
