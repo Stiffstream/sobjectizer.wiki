@@ -18,6 +18,7 @@ SObjectizer is distributed under New-BSD license so that it can be used either i
 
 SObjectizer's documentation is split into separate sections, each of them contains the information related to the specific major SObjectizer's version.
 
+[SObjectizer-5.7 Documentation](so-5.7-docs)
 [SObjectizer-5.6 Documentation](so-5.6-docs)
 
 [SObjectizer's related articles in English](articles-en)
