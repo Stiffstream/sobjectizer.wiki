@@ -1,4 +1,4 @@
-There are situations when an agent must filter the messages received. A good example is receiving run-time monitoring information from SObjectizer Environment (see [Run-Time Monitoring](indepth_runtime_monitoring.md)): there are a lot of messages and an agent have to handle only a few of them:
+There are situations when an agent must filter the messages received. A good example is receiving run-time monitoring information from SObjectizer Environment (see [Run-Time Monitoring](SO-5.6-InDepth-Runtime-Monitoring)): there are a lot of messages and an agent have to handle only a few of them:
 
 ```cpp
 void timer_thread_stats_listener::evt_timer_quantities(
