@@ -151,7 +151,7 @@ so_5::send< msg_get_status >(dest); // Sending of a signal.
 so_5::send< ping >(dest); // Sending of a signal.
 ```
 
-All necessary dynamically-allocated objects are created automatically inside `send()` functions. See a separate section related to [send functions](indepth_send_functions.md) for more details.
+All necessary dynamically-allocated objects are created automatically inside `send()` functions. See a separate section related to [send functions](SO-5.6-InDepth-Send-Functions) for more details.
 
 Note. SObjectizer distinguishes message/signal by their C++ type. It is necessary to define some different type for each message even if they have the same structure. For example, there are two different types of message:
 
