@@ -121,5 +121,33 @@ while(0 != select_result.handled()); // or while(select_result.was_handled());
 ```
 # A fix for enveloped messages and transfer_to_state(), and suppress() helpers
 
-**TO BE WRITTEN!**
+A flaw was found in previous versions of SObjectizer-5 when enveloped messages are sent to an agent that uses `transfer_to_state()` and `suppress()` helpers. A message can be ignored due to the absence of an event handler in the current agent state (or because the handling of the message in the current state is disabled by `suppress()`), but the message envelope is informed that the message is delivered to the subscriber.
+
+For example:
+
+```cpp
+class demo_agent final : public so_5::agent_t {
+   state_t st_first{ this, "first" };
+   state_t st_second{ this, "second" };
+   ...
+public:
+   ...
+   void so_define_agent() override {
+      // NOTE: there is no event handler for 'Status' message in st_first.
+      st_first.event([](mhood_t<Hello>) {...})
+              .event([](mhood_t<Bye>) {...});
+
+      st_second.event([](mhood_t<Hello>) {...})
+               // Delegate processing of Status and Bye to st_first.
+               .transfer_to_state<Status>(st_first)
+               .transfer_to_state<Bye>(st_first);
+   }
+   ...
+};
+```
+If an agent is in st_second state and receives Bye message then it changes its state to st_first and handles Bye in st_first state. But if an agent in st_second state and receives Status message then it changes its state to st_first, but ignores Status message because there is no event-handler for Status in st_first.
+
+In the previous versions of SObjectizer if Status message is sent as an enveloped message then the payload of the envelope was extracted during the processing of `transfer_to_state()` action. And the envelope was informed that the message was delivered to the subscriber even if the message was actually ignored.
+
+Since v.5.7.0 that flaw is fixed. Now the payload of an enveloped message is not extracted during the processing of `transfer_to_state()` and `suppress()` actions. So if a message is ignored as in the example above then the message envelope won't be informed about the delivery of the message.
 
