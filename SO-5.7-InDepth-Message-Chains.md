@@ -357,6 +357,90 @@ It is possible to use a mchain in several `select` on different threads at the s
 
 **NOTE!** A mchain can be used inside just one `receive_case` statement in `select`. If the same mchain is used in several `receive_case` statements then the behavior of `select` is undefined. Please note also that `select` doesn't check uniqueness of mchains in `receive_case` statements (for performance reasons).
 
+### Sending Messages Via select() Function
+
+Since v.5.7.0 `select()` function can be used for sending messages into mchains. For example:
+
+```cpp
+using namespace so_5;
+
+auto ch = env.create_mchain();
+select( from_all().handle_n(1),
+   send_case(
+      // Target chain for the new message.
+      ch,
+      // Message instance to be sent to the target chain.
+      message_holder_t<Msg>::make(...),
+      // Handler that will be called after a successful send.
+      []() {...}) );
+```
+
+Sending a message via `select()` function can be useful because of:
+
+* an attempt to send a message to a full mchain won't invoke overload reaction for that mchain. For example if the target mchain is created with `abort_app` overflow reaction then an attempt to send a message to the full mchain via ordinary `send()` function will lead to the abortion of the whole application. But an attempt to send a message to the same full mchain via `select()` with `send_case()` will suspend the execution of the current threa until there will be free room in the target mchain or until the target mchain will be closed (or timeouts for `select()` expire);
+* `send_case()` in `select()` can be used together with `receive_case()` and that allows to handle incoming messages while `select()` waits a possibility to send outgoing message to the target mchain.
+
+Those benefits can be seen in the following example of calculation of Fibonacci numbers in a separate thread:
+
+```cpp
+#include <so_5/all.hpp>
+
+#include <chrono>
+
+using namespace std;
+using namespace std::chrono_literals;
+using namespace so_5;
+
+struct quit {};
+
+void fibonacci( mchain_t values_ch, mchain_t quit_ch )
+{
+   int x = 0, y = 1;
+   mchain_select_result_t r;
+   do
+   {
+      r = select(
+         from_all().handle_n(1),
+         // Sends a new message of type 'int' with value 'x' inside
+         // when values_ch is ready for a new outgoing message.
+         send_case( values_ch, message_holder_t<int>::make(x),
+               [&x, &y] { // This block of code will be called after the send().
+                  auto old_x = x;
+                  x = y; y = old_x + y;
+               } ),
+         // Receive a 'quit' message from quit_ch if it is here.
+         receive_case( quit_ch, [](quit){} ) );
+   }
+   // Continue the loop while we send something and receive nothing.
+   while( r.was_sent() && !r.was_handled() );
+}
+
+int main()
+{
+   wrapped_env_t sobj;
+
+   thread fibonacci_thr;
+   auto thr_joiner = auto_join( fibonacci_thr );
+
+   // The chain for Fibonacci number will have limited capacity.
+   auto values_ch = create_mchain( sobj, 1s, 1,
+         mchain_props::memory_usage_t::preallocated,
+         mchain_props::overflow_reaction_t::abort_app );
+
+   auto quit_ch = create_mchain( sobj );
+   auto ch_closer = auto_close_drop_content( values_ch, quit_ch );
+
+   fibonacci_thr = thread{ fibonacci, values_ch, quit_ch };
+
+   // Read the first 10 numbers from values_ch.
+   receive( from( values_ch ).handle_n( 10 ),
+         // And show every number to the standard output.
+         []( int v ) { cout << v << endl; } );
+
+   send< quit >( quit_ch );
+}
+```
+
 ### Message Handlers
 
 Message handlers which are passed to `receive` and `select` functions must be lambda-functions or functional objects with format:
