@@ -377,10 +377,10 @@ select( from_all().handle_n(1),
 
 Sending a message via `select()` function can be useful because of:
 
-* an attempt to send a message to a full mchain won't invoke overload reaction for that mchain. For example if the target mchain is created with `abort_app` overflow reaction then an attempt to send a message to the full mchain via ordinary `send()` function will lead to the abortion of the whole application. But an attempt to send a message to the same full mchain via `select()` with `send_case()` will suspend the execution of the current threa until there will be free room in the target mchain or until the target mchain will be closed (or timeouts for `select()` expire);
+* an attempt to send a message to a full mchain won't invoke overload reaction for that mchain. For example if the target mchain is created with `abort_app` overflow reaction then an attempt to send a message to the full mchain via ordinary `send()` function can lead to the abortion of the whole application. But an attempt to send a message to the same full mchain via `select()` with `send_case()` will suspend the execution of the current threa until there will be free room in the target mchain or until the target mchain will be closed (or timeouts for `select()` expire);
 * `send_case()` in `select()` can be used together with `receive_case()` and that allows to handle incoming messages while `select()` waits a possibility to send outgoing message to the target mchain.
 
-Those benefits can be seen in the following example of calculation of Fibonacci numbers in a separate thread:
+Those benefits can be seen in the following example of calculation of Fibonacci numbers in a separate thread. Please note that work of `fibonacci()` function will be suspended on `select()` and `send_case()` if `main()` has not read the previous number from `values_ch` chain.
 
 ```cpp
 #include <so_5/all.hpp>
@@ -440,6 +440,61 @@ int main()
    send< quit >( quit_ch );
 }
 ```
+
+#### Sending Messages To Several Chains
+
+The `select()` function can have several `send_case()` inside:
+
+```cpp
+select(from_all().handle_all(),
+   send_case(ch1, message_holder_t<FirstMsg>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMsg>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMsg>::make(...), []{...}));
+```
+
+In that example `select()` returns only when all send attempt will be completed (a message will be sent to the corresponding chain or that chain will be closed).
+
+**Attention.** The behavior of `select()` is undefined if there are several different `send_case()` for the same mchain.
+
+#### Message Instance For send_case()
+
+The `send_case()` requires an already created instance of a message to be sent in the form of `so_5::message_holder_t<T>` smart-pointer. Usually that instance is created by using `message_holder_t<T>::make()` factory method:
+
+```cpp
+struct my_message {
+   int a_;
+   double b_;
+};
+
+select(from_all().handle_n(1),
+   send_case(ch1, message_holder_t<my_message>::make(1, 12.42), []{...}),
+   ...);
+```
+
+But this instance can be created earlier:
+
+```cpp
+auto msg = message_holder_t<my_message>::make(1, 12.42);
+...
+select(from_all().handle_n(1),
+   send_case(ch1, std::move(msg), []{...}),
+   ...);
+```
+
+**NOTE.** If a message wasn't sent by `send_case()` it will thrown away on return from `select()` function. For example, in the following code at most one message will be sent and two other messages will be thrown away:
+
+```cpp
+select(from_all().handle_n(1),
+   send_case(ch1, message_holder_t<FirstMessage>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
+```
+
+**FIXME: to be written!**
+
+#### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificator For select() With send_case()
+
+**FIXME: to be written!**
 
 ### Message Handlers
 
