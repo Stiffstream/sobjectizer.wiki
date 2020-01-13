@@ -1,3 +1,21 @@
+* [Purpose](#purpose)
+* [More Details](#more-details)
+  * [Types of Mchains](#types-of-mchains)
+    * [More About Size\-limited Mchain](#more-about-size-limited-mchain)
+  * [How To Receive And Handle Messages From Mchain?](#how-to-receive-and-handle-messages-from-mchain)
+    * [Receive And Handle Messages From One Mchain](#receive-and-handle-messages-from-one-mchain)
+    * [Receive And Handle Messages From Several Mchains](#receive-and-handle-messages-from-several-mchains)
+  * [Sending Messages Via select() Function](#sending-messages-via-select-function)
+    * [Sending Messages To Several Chains](#sending-messages-to-several-chains)
+    * [Message Instance For send\_case()](#message-instance-for-send_case)
+    * [The Role Of handle\_n(), handle\_all(), empty\_timeout() And Other Modificators For select() With send\_case()](#the-role-of-handle_n-handle_all-empty_timeout-and-other-modificators-for-select-with-send_case)
+  * [Message Handlers](#message-handlers)
+  * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
+  * [Mchains as Mboxes](#mchains-as-mboxes)
+  * [Non\-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc.go)
+
 # Purpose
 
 The main purpose of *message chain* (or just *mchain*) mechanism is providing a way for interacting between SObjectizer- and non-SObjectizer-part of an application. The interaction in the opposite direction is very simple: usual message passing via mboxes is used. For example:
@@ -357,7 +375,7 @@ It is possible to use a mchain in several `select` on different threads at the s
 
 **NOTE!** A mchain can be used inside just one `receive_case` statement in `select`. If the same mchain is used in several `receive_case` statements then the behavior of `select` is undefined. Please note also that `select` doesn't check uniqueness of mchains in `receive_case` statements (for performance reasons).
 
-### Sending Messages Via select() Function
+## Sending Messages Via select() Function
 
 Since v.5.7.0 `select()` function can be used for sending messages into mchains. For example:
 
@@ -441,7 +459,7 @@ int main()
 }
 ```
 
-#### Sending Messages To Several Chains
+### Sending Messages To Several Chains
 
 The `select()` function can have several `send_case()` inside:
 
@@ -456,7 +474,7 @@ In that example `select()` returns only when all send attempt will be completed 
 
 **Attention.** The behavior of `select()` is undefined if there are several different `send_case()` for the same mchain.
 
-#### Message Instance For send_case()
+### Message Instance For send_case()
 
 The `send_case()` requires an already created instance of a message to be sent in the form of `so_5::message_holder_t<T>` smart-pointer. Usually that instance is created by using `message_holder_t<T>::make()` factory method:
 
@@ -490,7 +508,7 @@ select(from_all().handle_n(1),
    send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
 ```
 
-#### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()
+### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()
 
 Modificators `handle_n()`, `handle_all()`, `extract_n()`, `empty_timeout()`, `no_wait_on_empty()`, `total_time()` play their usual role even if `send_case()` is used in `select()`. For example:
 
@@ -571,7 +589,7 @@ select(from_all().handle_all().total_time(250ms),
    send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
 ```
 
-### Message Handlers
+## Message Handlers
 
 Message handlers which are passed to `receive` and `select` functions must be lambda-functions or functional objects with format:
 
