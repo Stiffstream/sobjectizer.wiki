@@ -481,7 +481,7 @@ select(from_all().handle_n(1),
    ...);
 ```
 
-**NOTE.** If a message wasn't sent by `send_case()` it will thrown away on return from `select()` function. For example, in the following code at most one message will be sent and two other messages will be thrown away:
+**NOTE.** If a message wasn't sent by `send_case()` it will be thrown away on return from `select()` function. For example, in the following code at most one message will be sent and two other messages will be thrown away:
 
 ```cpp
 select(from_all().handle_n(1),
@@ -490,9 +490,9 @@ select(from_all().handle_n(1),
    send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
 ```
 
-#### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificator For select() With send_case()
+#### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()
 
-Modificators `handle_n()`, `handle_all()`, `empty_timeout()`, `no_wait_on_empty()`, `total_time()` play their usual role even if `send_case()` is used in `select()`. For example:
+Modificators `handle_n()`, `handle_all()`, `extract_n()`, `empty_timeout()`, `no_wait_on_empty()`, `total_time()` play their usual role even if `send_case()` is used in `select()`. For example:
 
 ```cpp
 // Return after a successful send to just one of the chains.
@@ -545,7 +545,31 @@ can be completed if:
 * two incoming messages were read from ch4 (or ch3);
 * and so on.
 
-**FIXME: to be written!**
+**NOTE.** Modificator `extract_n()` will be taken into the account only if at least one `receive_case()` is used in `select()`.
+
+Modificators `empty_timeout()` and `no_wait_on_empty()` can be seen as `full_timeout()` and `no_wait_on_full()`:
+
+```cpp
+// Try to send a message to chW.
+// Wait no more than 150ms if chW is full.
+select(from_all().handle_n(1).empty_timeout(150ms),
+   send_case(chW, message_holder_t<Msg>::make(...), []{...}));
+
+// Try to send a message to chW.
+// Do not wait if chW is full.
+select(from_all().handle_n(1).no_wait_on_empty(),
+   send_case(chW, message_holder_t<Msg>::make(...), []{...}));
+```
+
+Modificator `total_time()` limit the time for the whole `select()` call. For example:
+
+```cpp
+// This select() completes when all send operations are done or after 250ms.
+select(from_all().handle_all().total_time(250ms),
+   send_case(ch1, message_holder_t<FirstMessage>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
+```
 
 ### Message Handlers
 
