@@ -561,7 +561,7 @@ select(from_all().handle_n(1).no_wait_on_empty(),
    send_case(chW, message_holder_t<Msg>::make(...), []{...}));
 ```
 
-Modificator `total_time()` limit the time for the whole `select()` call. For example:
+Modificator `total_time()` limits the time for the whole `select()` call. For example:
 
 ```cpp
 // This select() completes when all send operations are done or after 250ms.
