@@ -119,6 +119,7 @@ do {
 }
 while(0 != select_result.handled()); // or while(select_result.was_handled());
 ```
+
 # A fix for enveloped messages and transfer_to_state(), and suppress() helpers
 
 A flaw was found in previous versions of SObjectizer-5 when enveloped messages are sent to an agent that uses `transfer_to_state()` and `suppress()` helpers. A message can be ignored due to the absence of an event handler in the current agent state (or because the handling of the message in the current state is disabled by `suppress()`), but the message envelope is informed that the message is delivered to the subscriber.
@@ -150,4 +151,10 @@ If an agent is in st_second state and receives Bye message then it changes its s
 In the previous versions of SObjectizer if Status message is sent as an enveloped message then the payload of the envelope was extracted during the processing of `transfer_to_state()` action. And the envelope was informed that the message was delivered to the subscriber even if the message was actually ignored.
 
 Since v.5.7.0 that flaw is fixed. Now the payload of an enveloped message is not extracted during the processing of `transfer_to_state()` and `suppress()` actions. So if a message is ignored as in the example above then the message envelope won't be informed about the delivery of the message.
+
+# New enum event_handler_kind_t and change in format of so_create_event_subscription()
+
+To fix the behavior of enveloped messages in the case of `transfer_to_state()` and `suppress()` (see above) a new enumeration `so_5::event_handler_kind_t` was introduced. This enum tells SObjectizer Run-Time about the event-handler: is an event-handler real handler that processes incoming message or it is just a transition point that delegates the actual processing to some other handler (or handlers).
+
+The format of `so_5::agent_t::so_create_event_subscription()` method was also changed: now that method receives an additional parameter of type `event_handler_kind_t`. This should be taken into the account if `so_create_event_subscription()` is directly used in your code.
 
