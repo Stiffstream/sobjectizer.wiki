@@ -490,9 +490,60 @@ select(from_all().handle_n(1),
    send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
 ```
 
-**FIXME: to be written!**
-
 #### The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificator For select() With send_case()
+
+Modificators `handle_n()`, `handle_all()`, `empty_timeout()`, `no_wait_on_empty()`, `total_time()` play their usual role even if `send_case()` is used in `select()`. For example:
+
+```cpp
+// Return after a successful send to just one of the chains.
+// Or if all chains are closed.
+select(from_all().handle_n(1),
+   send_case(ch1, message_holder_t<FirstMessage>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
+
+// Return after the completion of all three sends.
+// A send operation call be successful (message was sent) or failed
+// (chain was closed).
+select(from_all().handle_n(3),
+   send_case(ch1, message_holder_t<FirstMessage>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
+
+// Same as above.
+select(from_all().handle_all(),
+   send_case(ch1, message_holder_t<FirstMessage>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
+   send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
+```
+
+Additional care should be taken for `handle_all()` if `send_case()` is used with `receive_case()`:
+
+```cpp
+// Return after the completion of the send operation and reading the whole
+// content of chR chain (e.g. until chR chain will be closed).
+// NOTE that send operation will be performed only once.
+select(from_all().handle_all(),
+   send_case(chW, message_holder_t<MyMsg>::make(...), []{...}),
+   receive_case(chR, ...));
+```
+
+If `handle_n()` is used for `select()` with `send_` and `receive_case()` then all operations are taken into account. For example, the following `select()`:
+
+```cpp
+select(from_all().handle_n(2),
+   send_case(ch1, message_holder_t<FirstMsg>::make(...), []{...}),
+   send_case(ch2, message_holder_t<SecondMsg>::make(...), []{...}),
+   receive_case(ch3, [](...){...}),
+   receive_case(ch4, [](...){...}));
+```
+can be completed if:
+
+* messages were sent to ch1 and ch2;
+* an outgoing message was sent to ch1 and an incoming message was read and handled from ch3;
+* incoming messages were read and handled from ch3 and ch4;
+* two incoming messages were read from ch4 (or ch3);
+* and so on.
 
 **FIXME: to be written!**
 
