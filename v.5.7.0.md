@@ -154,7 +154,7 @@ Since v.5.7.0 that flaw is fixed. Now the payload of an enveloped message is not
 
 # New enum event_handler_kind_t and change in format of so_create_event_subscription()
 
-To fix the behavior of enveloped messages in the case of `transfer_to_state()` and `suppress()` (see above) a new enumeration `so_5::event_handler_kind_t` was introduced. This enum tells SObjectizer Run-Time about the event-handler: is an event-handler real handler that processes incoming message or it is just a transition point that delegates the actual processing to some other handler (or handlers).
+To fix the behavior of enveloped messages in the case of transfer_to_state() and suppress() (see above) a new enumeration so_5::event_handler_kind_t was introduced. This enum tells SObjectizer Run-Time about the event-handler: is an event-handler real handler that processes incoming messages, or it is just a transition point that delegates the actual processing to some other handler (or handlers).
 
 The format of `so_5::agent_t::so_create_event_subscription()` method was also changed: now that method receives an additional parameter of type `event_handler_kind_t`. This should be taken into the account if `so_create_event_subscription()` is directly used in your code.
 
