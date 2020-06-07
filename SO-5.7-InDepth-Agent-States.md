@@ -394,7 +394,7 @@ There is a limitation for deep of substates in SObjectizer v.5.5.15: there can b
 
 All enter/exit handlers must not throw exceptions. If an enter/exit handler throws an exception the whole application will be aborted. It is because there is no way to revert changes of agent's state change procedure if an enter/exit throws an exception.
 
-**Note.** Because of the current implementations of `std::function` do not support `noexcept` lambdas/functional objects an attempt to set `noexcept` function/method as an enter/exit handler can lead to compilation errors.
+**Note.** Since v.5.7.1 enter/exit handlers can be implemented as `noexcept` methods/functor. But older versions of SObjectizer didn't allow that and an attempt to set `noexcept` function/method as an enter/exit handler could lead to compilation errors.
 
 ## Guarantee For Calling Of Exit Handler
 
