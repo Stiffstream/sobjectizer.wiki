@@ -190,9 +190,9 @@ public :
 };
 ```
 
-There are two forms of limit_then_transform. One is shown above. It is intended to use with messages. The type of the message is deduced from the argument of transformation lambda. Like in the previous example.
+There are two forms of `limit_then_transform`. One is shown above. It is intended to use with messages. The type of message is deduced from the argument of transformation lambda. As in the previous example.
 
-There is another form of limit_then_transform for signals. It receives the type of the signal as a template parameter. And the transformation lambda must be a lambda without arguments:
+There is another form of `limit_then_transform` for signals. It receives the type of the signal as a template parameter. And the transformation lambda must be a lambda without arguments:
 
 ```cpp
 class long_operation_performer : public so_5::agent_t
@@ -220,7 +220,49 @@ private :
 };
 ```
 
-As for limit_then_redirect there is the same important rule for limit_then_transform: **the target mbox for the transformed message must be known at the moment of agent registration in the SObjectizer Environment**. If lambda/functional object passed to limit_then_transform return a null mbox at runtime it will lead to the application crash (because of an attempt to dereference null-pointer).
+As for `limit_then_redirect` there is the same important rule for `limit_then_transform`: **the target mbox for the transformed message must be known at the moment of agent registration in the SObjectizer Environment**. If lambda/functional object passed to `limit_then_transform` return a null mbox at runtime it will lead to the application crash (because of an attempt to dereference null-pointer).
+
+## How To Set Default Message Limit
+
+Before v.5.7.1 a user had to specify a message limit for every message it subscribes manually. Even if most of limits are the same. For example:
+
+```cpp
+class handler_of_different_messages final : public so_5::agent_t
+{
+public:
+   handler_of_different_messages(context_t ctx)
+      : so_5::agent{ctx
+         + limit_then_abort<msg_A>(20u)
+         + limit_then_abort<msg_B>(30u)
+         // All other limits are the same.
+         + limit_then_abort<msg_C>(10u)
+         + limit_then_abort<msg_D>(10u)
+         + limit_then_abort<msg_E>(10u)
+         + limit_then_abort<msg_F>(10u)
+         + limit_then_abort<msg_G>(10u)
+         + limit_then_abort<msg_I>(10u)
+         + limit_then_abort<msg_J>(10u)
+         }
+   {}
+   ...
+};
+```
+This was a boring and error-prone task. So since v.5.7.1 there is a way to specify a default (or generic) message limit:
+```cpp
+class handler_of_different_messages final : public so_5::agent_t
+{
+public:
+   handler_of_different_messages(context_t ctx)
+      : so_5::agent{ctx
+         + limit_then_abort<msg_A>(20u)
+         + limit_then_abort<msg_B>(30u)
+         // The trick is in `any_unspecified_message`.
+         + limit_then_abort<any_unspecified_message>(10u)
+         }
+   {}
+   ...
+};
+```
 
 # Some Technical Details
 
