@@ -31,3 +31,20 @@ public:
 ```
 
 Please note that `any_unspecified_message` can be used only with `limit_then_drop`, `limit_then_abort` and `limit_then_redirect` functions. It can't be used with `limit_then_transform`.
+
+# A new overload for limit_then_redirect
+
+A new version of `limit_then_redirect` that accepts a mbox is added:
+
+```cpp
+class demo final : public so_5::agent_t
+{
+public:
+   demo(context_t ctx, const so_5::mbox_t & redirection_target)
+      : so_5::agent_t{ctx
+         + limit_then_redirect<some_message>(10u, redirection_target)
+         + ... }
+   {}
+   ...
+};
+```
