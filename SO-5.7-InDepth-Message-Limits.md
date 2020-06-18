@@ -310,6 +310,7 @@ public:
    ...
 };
 ```
+Please note that `limit_then_transform` can be used for setting a default (generic) message limit. Only `limit_then_drop`, `limit_then_abort` and `limit_then_redirect` can be used with `any_unspecified_message`.
 
 # Some Technical Details
 
