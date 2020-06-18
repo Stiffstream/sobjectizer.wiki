@@ -264,6 +264,53 @@ public:
 };
 ```
 
+A new special type `so_5::any_unspecified_message` was introduced in v.5.7.1. This type can be used as a template parameter for methods `limit_then_drop`, `limit_then_abort` and `limit_then_redirect`. If `any_unspecified_message` is used with one of those methods then that message limit will be used as the default (generic) message limit. That default message limit for all messages for those individual limit is not set.
+
+Note that when `any_unspecified_message` is used then a separate message limit object is created for every subscribed message at the subscription. For example:
+
+```cpp
+class handler_of_different_messages final : public so_5::agent_t
+{
+public:
+   handler_of_different_messages(context_t ctx)
+      : so_5::agent{ctx
+         + limit_then_abort<msg_A>(20u) // Limit object for msg_A is created.
+         + limit_then_abort<msg_B>(30u) // Limit object for msg_B is created.
+         // The trick is in `any_unspecified_message`.
+         + limit_then_abort<any_unspecified_message>(10u)
+         }
+   {}
+
+   void so_define_agent() override
+   {
+      so_subscribe_self()
+         .event(
+            // Limit object for msg_A is already exists.
+            [](mhood_t<msg_A> cmd) {...})
+         .event(
+            // A new limit object for msg_C will be created here.
+            [](mhood_t<msg_C> cmd) {...})
+         .event(
+            // A new limit object for msg_D will be created here.
+            [](mhood_t<msg_D> cmd) {...})
+         ;
+
+      so_subscribe(some_mbox)
+         .event(
+            // Limit object for msg_B is already exists.
+            [](mhood_t<msg_B> cmd) {...})
+         .event(
+            // Limit object for msg_C was created earlier.
+            [](mhood_t<msg_C> cmd) {...})
+         .event(
+            // A new limit object for msg_E will be created here.
+            [](mhood_t<msg_E> cmd) {...})
+         ;
+   }
+   ...
+};
+```
+
 # Some Technical Details
 
 ## Increment and Decrement of Message Counter
