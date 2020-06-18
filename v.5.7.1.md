@@ -48,3 +48,26 @@ public:
    ...
 };
 ```
+
+# noexcept methods/lambdas as on_enter/on_exit handlers
+
+v.5.7.1 fixes a flaw in the implementation of on_enter/on_exit handlers for agent states: now `noexcept` methods and lambdas can be used as those handlers. For example:
+
+```cpp
+class demo final : public so_5::agent_t
+{
+   state_t st_normal{this, "normal"};
+   ...
+   void on_enter_st_normal() noexcept { ... }
+
+   void so_define_agent() override
+   {
+      st_normal
+         .on_enter(&demo::on_enter_st_normal)
+         .on_exit([]() noexcept {...})
+         ;
+   }
+   ...
+};
+```
+In the previous versions of SO-5.6/5.7 there was a compilation error here, because `noexcept` is a part of function signature in C++17, but this wasn't taken into the account during the development of v.5.6/5.7.0 after switching from C++11 to C++17.
