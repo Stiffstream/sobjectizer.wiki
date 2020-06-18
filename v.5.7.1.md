@@ -1,6 +1,33 @@
+**NOTE: this page is under construction!**
+
 This page describes changes and new features of v.5.7.1.
 
 # Default (generic) message limit
 
 Since v.5.7.1 SObjectizer allows to specify default (generic) message limit that will be automatically applied for all subscribed messages for that a particular message limit wasn't set:
 
+```cpp
+class demo final : public so_5::agent_t
+{
+public:
+   demo(context_t ctx)
+      : so_5::agent_t{ctx
+         + limit_then_drop<msg_A>(100u)
+         + limit_then_abort<msg_B>(10u)
+         // That limit will be used for all other messages.
+         + limit_then_drop<any_unspecified_message>(50u)
+         }
+   {}
+
+   void so_define_agent() override
+   {
+      // Explicitly defined limit will be used.
+      so_subscribe_self().event([](mhood_t<msg_A> cmd) {...});
+
+      // A new limit object will be created for msg_C here.
+      so_subscribe_self().event([](mhood_t<msg_C> cmd) {...});
+   }
+};
+```
+
+Please note that `any_unspecified_message` can be used only with `limit_then_drop`, `limit_then_abort` and `limit_then_redirect` functions. It can't be used with `limit_then_transform`.
