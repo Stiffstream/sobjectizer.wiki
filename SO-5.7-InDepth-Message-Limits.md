@@ -14,7 +14,9 @@ First of all message limits are optional. It is not required to define message l
 
 Message limit is specified for a particular message type. For example, if an agent receives messages of type M and of type N, then message limits are specified separately for M and N. There is no such thing as common limit for the size of the agent's queue. It is impossible to limit the queue's size to 100 items regardless of the type of messages. It is necessary to define the limit for messages of type M and, separately, the limit for messages of type N.
 
-When message limit for some type of message is defined then SObjectizer will count instances of messages waiting for processing by this agent. An attempt to send a message over that limit will be detected and SObjectizer will perform some action as a reaction to limit's overflow.
+Since v.5.7.1 there is also a way to specify a default (or generic) message limits that will automatically be applied for all other messages. For example, a user can specify a particular message limit for type M, another limit for type N, and default message limit that will be applied for messages of type O, P, R, S, T, and so on.
+
+When a message limit for some type of message is defined then SObjectizer will count instances of messages waiting for processing by this agent. An attempt to send a message over that limit will be detected and SObjectizer will perform some action as a reaction to limit's overflow.
 
 SObjectizer supports the four types of reaction to exceeding the limit of the number of messages:
 
@@ -27,9 +29,9 @@ SObjectizer supports the four types of reaction to exceeding the limit of the nu
 
 Message limits are defined via agent tuning options. It means that message limits must be prepared and passed as an argument to a constructor of `so_5::agent_t`. The limits defined will be stored inside `agent_t` object and **cannot be changed or removed or added later**.
 
-An important note: ** *If an agent defines a limit for one message type it must also define limits for all other message types it receives. An attempt to subscribe to message without predefined limit will lead to an error at runtime (a subscription method will throw an exception).* ** But note: this rule is only for agents which use message limits.
+An important note: ***If an agent defines a limit for one message type it must also define limits for all other message types it receives. An attempt to subscribe to message without predefined limit will lead to an error at runtime (a subscription method will throw an exception).*** But note: this rule is only for agents that use message limits.
 
-Base class `so_5::agent_t` provides several helper methods each of them defines a limit and a particular reaction to exceeding of the limit.
+Base class `so_5::agent_t` provides several helper methods each of them defines a limit and a particular reaction to exceeding the limit.
 
 Method `limit_then_drop` defines a limit and dictates to SObjectizer to silently drop exceeding messages. For example:
 
@@ -86,7 +88,9 @@ public :
 };
 ```
 
-Method `limit_then_redirect` defines a limit and dictates to SObjectizer to redirect the message instance to another mbox. The second argument for limit_then_redirect is a lambda/functional object which returns a mbox for message redirection.
+Method `limit_then_redirect` defines a limit and dictates to SObjectizer to redirect the message instance to another box.
+
+Since v.5.7.1 there are two versions of `limit_then_redirect` methods. The first one accepts a mbox as the second argument:
 
 ```cpp
 // Agent for 'normal' processing of requests.
@@ -104,13 +108,12 @@ public :
         // We can hold no more that 10 requests in queue.
         // All extra messages must be redirected to overload-mode processor
         // for generation of negative replies.
-        + limit_then_redirect< request >( 10,
-            [overload_mode_processor] { return overload_mode_processor; } )
+        + limit_then_redirect< request >( 10, overload_mode_processor )
     ...
 };
 ```
 
-It is not always possible to know the target mbox in the constructor of an agent. Sometimes this mbox is defined some time later. For example:
+The second version of `limit_then_redirect` accepts a lambda/functional object which returns a mbox for message redirection. This version can be used in cases when it isn't possible to know the target mbox in the constructor of an agent. Sometimes this mbox is defined some time later. For example:
 
 ```cpp
 // Coop for request processing.
@@ -126,7 +129,7 @@ auto overload_processor = coop->make_agent< overload_mode_request_processor >(
 normal_processor->set_overload_mode_processor( overload_processor->so_direct_mbox() );
 ```
 
-It is not a big problem because limit_then_redirect receives lambda/functional object but not the exact mbox. That allows to write:
+It is not a big problem because `limit_then_redirect` can get lambda/functional object but not the exact mbox. That allows to write:
 
 ```cpp
 // Agent for 'normal' processing of requests.
