@@ -71,3 +71,34 @@ class demo final : public so_5::agent_t
 };
 ```
 In the previous versions of SO-5.6/5.7 there was a compilation error here, because `noexcept` is a part of function signature in C++17, but this wasn't taken into the account during the development of v.5.6/5.7.0 after switching from C++11 to C++17.
+
+# New template function make_agent_ref
+
+There is a new template function `make_agent_ref` that returns an instance of a reference-counted smart-pointer for an agent. That smart-pointer can be used for prolonging the lifetime of the agent. It can be necessary, for example, if a pointer to the agent has to be stored somewhere or passed to some callback.
+
+For example, let assume that an agent initiates some asynchronous operation via Asio library and want's to pass a pointer to itself to a callback called by Asio:
+```cpp
+class io_performer final : public so_5::agent_t
+{
+   asio::io::tcp::socket connection_;
+   std::array<std::byte, 4096> input_buffer_;
+
+   void handle_incoming_data(std::size_t bytes_transferred) {...}
+
+   void on_some_event(mhood_t<some_msg> cmd)
+   {
+      // It's time to read some data.
+      connection_.async_read_some(asio::buffer(input_buffer_),
+         [self=so_5::make_agent_ref(this)]
+         (const asio::error_code & ec, std::size_t bytes_transferred)
+         {
+            if(!ec)
+               handle_incoming_data(bytes_transferred);
+         });
+   }
+   ...
+};
+```
+Capturing the raw value of `this` in the lambda can be dangerous because if agent `io_performer` will be deregistered before the completion of I/O operation, then captured `this` value will become invalid.
+
+But if a smart pointer returned by `make_agent_ref` is captured, then its value will remain valid even after the deregistration of the agent.
