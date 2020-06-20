@@ -32,6 +32,51 @@ public:
 
 Please note that `any_unspecified_message` can be used only with `limit_then_drop`, `limit_then_abort` and `limit_then_redirect` functions. It can't be used with `limit_then_transform`.
 
+# The procedure of message delivery to MPSC mboxes changed and became more similar to that for MPMC mboxes
+
+Until v.5.7.1 there wasn't a step of checking the presence of subscription for message type during a message send to MPSC mbox. The message sent could be stored in the receiver's queue even if there wasn't a subscription for that message type. Because of that until v.5.7.1 that code works fine:
+```cpp
+class mpsc_trick_demo final : public so_5::agent_t
+{
+   struct msg_A final : public so_5::signal_t {};
+   struct msg_B final : public so_5::signal_t {};
+
+public:
+   using so_5::agent_t::agent_t;
+
+   void so_define_agent() override
+   {
+      // NOTE: at least one subscription should be made.
+      so_subscrible_self().event(&mpsc_trick_demo::on_A);
+   }
+
+   void so_evt_start() override
+   {
+      // Send messages of two types.
+      // NOTE: there is no subscription for msg_B yet.
+      so_5::send<msg_A>(*this);
+      so_5::send<msg_B>(*this);
+   }
+
+private:
+   void on_A(mhood_t<msg_A>)
+   {
+      std::cout << "msg_A handled" << std::endl;
+      // Create a new subscription now.
+      so_subscribe_self().event(&mpsc_trick_demo::on_B);
+   }
+   void on_B(mhood_t<msg_B>)
+   {
+      std::cout << "msg_B handled" << std::endl;
+   }
+};
+```
+It is because in old versions of SObjectizer signal of type `msg_B` was stored in the agent's queue and the presence of the subscription was made after the extraction of `msg_B` from the queue. In the example above the subscription is created after storing `msg_B` in the queue but before the extraction of `msg_B` from the queue.
+
+That trick didn't work for MPMC mboxes where the presence of the subscription is checked during sending.
+
+Since v.5.7.1 the sending procedure for MPSC mboxes changed and became more similar to sending procedure for MPMC mboxes. Now the presence of a subscription is checked during sending and a message isn't stored to receiver's queue if the receiver is not subscribed to the message at the sending time. So in v.5.7.1 the trick shown above doesn't work.
+
 # A new overload for limit_then_redirect
 
 A new version of `limit_then_redirect` that accepts a mbox is added:
