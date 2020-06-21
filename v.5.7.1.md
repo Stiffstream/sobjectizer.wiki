@@ -1,5 +1,3 @@
-**NOTE: this page is under construction!**
-
 This page describes changes and new features of v.5.7.1.
 
 # Default (generic) message limit
