@@ -69,7 +69,7 @@ private:
    }
 };
 ```
-It is because in old versions of SObjectizer signal of type `msg_B` was stored in the agent's queue and the presence of the subscription was made after the extraction of `msg_B` from the queue. In the example above the subscription is created after storing `msg_B` in the queue but before the extraction of `msg_B` from the queue.
+It is because in old versions of SObjectizer signal of type `msg_B` was stored in the agent's queue and the presence of the subscription was checked after the extraction of `msg_B` from the queue. In the example above the subscription is created after storing `msg_B` in the queue but before the extraction of `msg_B` from the queue.
 
 That trick didn't work for MPMC mboxes where the presence of the subscription is checked during sending.
 
@@ -119,7 +119,7 @@ In the previous versions of SO-5.6/5.7 there was a compilation error here, becau
 
 There is a new template function `make_agent_ref` that returns an instance of a reference-counted smart-pointer for an agent. That smart-pointer can be used for prolonging the lifetime of the agent. It can be necessary, for example, if a pointer to the agent has to be stored somewhere or passed to some callback.
 
-For example, let assume that an agent initiates some asynchronous operation via Asio library and want's to pass a pointer to itself to a callback called by Asio:
+For example, let assume that an agent initiates some asynchronous operation via Asio library and wants to pass a pointer to itself to a callback called by Asio:
 ```cpp
 class io_performer final : public so_5::agent_t
 {
@@ -136,7 +136,7 @@ class io_performer final : public so_5::agent_t
          (const asio::error_code & ec, std::size_t bytes_transferred)
          {
             if(!ec)
-               handle_incoming_data(bytes_transferred);
+               self->handle_incoming_data(bytes_transferred);
          });
    }
    ...
