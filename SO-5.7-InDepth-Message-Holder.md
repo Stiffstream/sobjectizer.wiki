@@ -1,11 +1,11 @@
 # The message_holder_t class
 
-The class `message_holder_t` is indended to be used with preallocated messages:
+The class `message_holder_t` is intended to be used with preallocated messages:
 
 ```cpp
 class some_agent final : public so_5::agent_t
 {
-   // A message to be send by this agent.
+   // A message to be sent by this agent.
    class do_something { ... };
 
    // A single preallocated instance of that message.
