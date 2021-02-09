@@ -20,6 +20,7 @@ In-Depth serie:
 
 * [Agent States](SO-5.7-InDepth-Agent-States)
 * [Messages Of Arbitrary Types](SO-5.7-InDepth-User-Type-Msg)
+* [Message Holder](SO-5.7-InDepth-Message-Holder)
 * [Send Functions](SO-5.7-InDepth-Send-Functions)
 * [Timers](SO-5.7-InDepth-Timers)
 * [Mutable Messages](SO-5.7-InDepth-Mutable-Msg)
