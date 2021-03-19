@@ -1,3 +1,7 @@
+The list of SObjectizer's related talks:
+
+1. [SObjectizer: a C++ tool for Concurrent Programming with Actors, Pub/Sub and CSP-channels](https://youtu.be/cSja6JcTn1A?t=23). 17 March 2021, Italian C++ Community meetup, [slides](https://github.com/italiancpp/meetups/blob/main/SObjectizerSlides.pdf).
+
 The list of SObjectizer's related articles:
 
 1. [What is SObjectizer-5.5](http://www.slideshare.net/YauheniAkhotnikau/what-is-sobjectizer-55) -- *A short presentation with the answer to the question "What is SObjectizer-5.5?"* (2015.02.13)
