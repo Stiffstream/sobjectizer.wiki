@@ -4,7 +4,7 @@ This article is dedicated to the usage of exceptions. In particular:
 
 * why exceptions are used in SObjectizer Run-Time;
 * what exceptions are used by SObjectizer-5;
-* how SObjectizer-5.6 handles exceptions from agents;
+* how SObjectizer-5.7 handles exceptions from agents;
 * how a custom exception logger could be set;
 * when and why SObjectizer can call std::abort().
 
@@ -147,6 +147,14 @@ so_5::launch( []( so_5::environment_t & env ) {
       params.exception_reaction( so_5::shutdown_sobjectizer_on_exception );
    } );
 ```
+
+## exception_reaction and exceptions from thread_safe event handlers
+
+There is adv_thread_pool dispatcher that handles thread_safe event handlers. Such thread_safe handlers can be run on several threads at the same time. There is a limitation for exception_reaction that can be used for agents with such thread_safe handlers: **only so_5::ignore_exception and so_5::abort_on_exception are allowed**.
+
+It's because other kinds of exception_reaction require changing of agent state. That changing can't be performed during the execution of thread_safe event handler.
+
+SObjectizer will abort the whole application if thread_safe event handler throws and exception_reaction is neither `so_5::ignore_exception` or `so_5::abort_on_exception`.
 
 # Coop Dereg Reason
 
