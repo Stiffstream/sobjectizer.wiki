@@ -37,6 +37,7 @@ In-Depth serie:
 * [Enveloped Messages](SO-5.7-InDepth-Enveloped-Messages)
 * [Event Queue Hooks](SO-5.7-InDepth-Event-Queue-Hooks)
 * [Stop Guards](SO-5.7-InDepth-Stop-Guards)
+* [Custom Worker Threads](SO-5.7-InDepth-Custom-Worker-Threads)
 
 Experimental feature(s):
 
