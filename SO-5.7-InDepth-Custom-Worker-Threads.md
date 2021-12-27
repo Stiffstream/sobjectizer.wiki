@@ -31,4 +31,11 @@ The `join` method is an analog of `std::thread::join`: once called in should ret
 
 SObjectizer guarantees that `join` is called for a thread only once after the successful call to `start`. If `start` throws then `join` isn't called.
 
-## Exception Safety For Implementations Of abstract_work_thread_t
+## Implementations Of abstract_work_thread_t And Exceptions
+
+At the moment SObjectizer can't guarantee that `thread_func` passed to `start` won't throw.
+
+There is no requirement that a custom thread should intercept such an exception. But it is better to do so. If an exception from `thread_body` is intercepted then the call to `join` should be completed successfully.
+
+Method `start` can throw if it can't start execution of `thread_body` in a separate worker context. That exception has to be inherited from `std::exception`. That exception will be handled by SObjectizer. The `join` method won't be called if `start` throws.
+
