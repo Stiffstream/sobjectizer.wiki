@@ -726,3 +726,98 @@ class some_crazy_agent : public so_5::agent_t
 ```
 
 But this approach is very dangerous because raw pointers to state objects are stored in different places (in agent as a pointer to the current state, in subscription storage, in history of parent state(s) and so on). If a pointer to state which must be destroyed manually is not removed from these places a dangling pointer will be created with corresponding consequences.
+
+## Deactivation Of An Agent
+
+Sometimes an agent should fall into some *failed* state. For example:
+
+```cpp
+
+class some_agent final : public so_5::agent_t
+{
+  state_t st_working{ this, "working" };
+  state_t st_failed{ this, "failed" };
+  ...
+  void on_enter_st_failed()
+  {
+    // Notify some supervisor about the failure.
+    // It will deregister the whole cooperation with failed agent.
+    so_5::send<msg_failure>( supervisor_mbox(), ... );
+  }
+  ...
+  void so_define_agent() override
+  {
+    this >>= st_working;
+    st_failed.on_enter( &some_agent::on_enter_st_failed );
+    ...
+  }
+  void evt_some_event(mhood_t<some_msg> cmd)
+  {
+    try
+    {
+      do_some_processing_of(*cmd);
+    }
+    catch(...)
+    {
+      // Processing failed, agent can't continue work normally.
+      // Have to switch it to the failed state and wait for
+      // the deregistration.
+      this >>= st_failed;
+    }
+  }
+  ...
+};
+```cpp
+
+This approach works but has a couple of drawbacks:
+
+* it's necessary to define a separate state for an agent (like st_failed shown above);
+* the agent still has all its subscriptions. It means that messages will be delivered to the agent's event queue and dispatched by the agent's dispatcher. They won't be handled because there are no subscriptions in a state like st_failed, but message dispatching will consume some resources, although the agent is a special 'failed' state.
+
+To cope with those drawbacks `so_deactivate_agent` was introduced in v.5.7.3. That method drops all agent's subscriptions (including deadletter handlers and delivery filters) and switches the agent to a special hidden state in that the agent doesn't handle anything.
+
+The example above now can be rewritten that way:
+
+```cpp
+class some_agent final : public so_5::agent_t
+{
+  state_t st_working{ this, "working" };
+  ...
+  void switch_to_failed_state()
+  {
+    // Notify some supervisor about the failure.
+    // It will deregister the whole cooperation with failed agent.
+    so_5::send<msg_failure>( supervisor_mbox(), ... );
+    // Deactivate the agent.
+    so_deactivate_agent();
+  }
+  ...
+  void so_define_agent() override
+  {
+    this >>= st_working;
+    ...
+  }
+  void evt_some_event(mhood_t<some_msg> cmd)
+  {
+    try
+    {
+      do_some_processing_of(*cmd);
+    }
+    catch(...)
+    {
+      // Processing failed, agent can't continue work normally.
+      // Have to switch it to the failed state and wait for
+      // the deregistration.
+      switch_to_failed_state();
+    }
+  }
+  ...
+};
+```
+
+Method `agent_t::so_deactivate_state` does the following:
+
+* drops all agent's subscriptions (including deadletter handlers) and delivery filters;
+* switches the agent to a special state in that the agent does nothing and just waits for the deregistration.
+
+**NOTE.** The same mechanism is used when agent throws an exception from an event-handler and the exception reaction for the agent is set to `so_5::deregister_coop_on_exception`.
