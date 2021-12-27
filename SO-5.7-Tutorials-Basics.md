@@ -1,3 +1,27 @@
+Table of Contents
+=================
+
+   * [Introduction](#introduction)
+   * [SObjectizer Environment](#sobjectizer-environment)
+      * [Starting SObjectizer Environment by launch() function](#starting-sobjectizer-environment-by-launch-function)
+      * [Starting SObjectizer Environment by using wrapped_env_t class](#starting-sobjectizer-environment-by-using-wrapped_env_t-class)
+   * [Messages and Signals](#messages-and-signals)
+   * [Mboxes](#mboxes)
+      * [Multi-producer/multi-consumer mboxes](#multi-producermulti-consumer-mboxes)
+      * [Multi-producer/single-consumer mboxes](#multi-producersingle-consumer-mboxes)
+      * [Selection between MPMC and MPSC mboxes](#selection-between-mpmc-and-mpsc-mboxes)
+   * [Cooperations](#cooperations)
+   * [Agents](#agents)
+      * [Agent's priority](#agents-priority)
+      * [Thread safety for event handlers](#thread-safety-for-event-handlers)
+   * [Dispatchers](#dispatchers)
+   * [Delayed and Periodic Messages/Signals](#delayed-and-periodic-messagessignals)
+   * [Agent's States](#agents-states)
+   * [Message Chains](#message-chains)
+   * [Immutable and Mutable Messages](#immutable-and-mutable-messages)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Introduction
 
 SObjectizer is a framework for organizing the application's work via message passing between agents. There are agents who send and receive messages or/and signals to each other. The messages are delivered via mailboxes and there are message queues where the messages are stored before processing. Some messages could be delayed (e.g., will be delivered after some time), and some of which could be repeated (e.g., will be delivered periodically again and again).
