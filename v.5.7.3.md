@@ -45,3 +45,15 @@ some_class::~some_class()
   comm_ch_.close(so_5::mchain_props::close_mode_t::drop_content);
 }
 ```
+
+# A possibility to provide own threads to SObjectizer's dispatchers is introduced
+
+Version 5.7.3 introduces two new interfaces `so_5::disp::abstract_work_thread_t` and `so_5::disp::abstract_work_thread_factory_t` that allows to introduce own threads to SObjectizer.
+
+Before v.5.7.3 SObjectizer used `std::thread` for making worker threads for dispatchers. There wasn't a way to use custom worker thread with standard SObjectizer dispatchers. Since v.5.7.3 it can be done that way:
+
+* a user writes own implementation of worker thread via inheriting from `so_5::disp::abstract_work_thread_t` and implementing its pure virtual methods;
+* a user writes own thread factory via inheriting from `so_5::disp::abstract_work_thread_factory_t` and implementing its pure virtual methods;
+* a user creates an instance of his/her own thread factory and specifies it to the params of a particular dispatcher or to the params of the whole SObjectizer Environment;
+* SObjectizer will use the specified factory for making new instances of worker threads.
+
