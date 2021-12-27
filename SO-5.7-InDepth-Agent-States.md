@@ -1,3 +1,23 @@
+Table of Contents
+=================
+
+   * [Basic](#basic)
+   * [More Details](#more-details)
+      * [Do Not Change Agent State From Enter/Exit Handlers](#do-not-change-agent-state-from-enterexit-handlers)
+      * [Class state_t Is Not Thread Safe](#class-state_t-is-not-thread-safe)
+      * [Limitation For Deep Of Substates](#limitation-for-deep-of-substates)
+      * [Enter/Exit Handlers And noexcept](#enterexit-handlers-and-noexcept)
+      * [Guarantee For Calling Of Exit Handler](#guarantee-for-calling-of-exit-handler)
+      * [Shallow- And Deep-history](#shallow--and-deep-history)
+      * [The transfer_to_state Feature](#the-transfer_to_state-feature)
+      * [The suppress Feature](#the-suppress-feature)
+      * [Redefinition Of Enter/Exit Handler](#redefinition-of-enterexit-handler)
+      * [Reseting Of time_limit](#reseting-of-time_limit)
+      * [Lifetime Of state_t Objects](#lifetime-of-state_t-objects)
+      * [Deactivation Of An Agent](#deactivation-of-an-agent)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Basic
 
 Agent in SObjectizer is a finite-state machine.
