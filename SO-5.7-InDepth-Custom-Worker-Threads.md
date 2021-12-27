@@ -39,3 +39,4 @@ There is no requirement that a custom thread should intercept such an exception.
 
 Method `start` can throw if it can't start execution of `thread_body` in a separate worker context. That exception has to be inherited from `std::exception`. That exception will be handled by SObjectizer. The `join` method won't be called if `start` throws.
 
+Please note that `join` isn't marked as `noexcept`. It's because `std::thread::join` is also not `noexcept`. Thus, `join` can throw. But the current version of SObjectizer can't cope with such an exception in most cases. It means that if `join` throws then the application will probably be terminated because of an exception from a `noexcept` method (like destructors of SObjectizer's dispatchers and so on).
