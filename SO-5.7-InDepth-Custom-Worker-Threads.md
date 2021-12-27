@@ -23,4 +23,8 @@ where `body_func_t` is defined that way:
 using body_func_t = std::function< void() >;
 ```
 
+Method `start` has to start the execution of `thread_body` in the context of a separate thread. There are no limitations: it can be a newly created thread or preallocated one. There is no need to guarantee that `thread_body` is already started its execution before the return from `start`, but it is required to guarantee that all required resources are allocated and `thread_body` has been passed to a separate execution context.
+
+It should also be guaranteed that `join` can safely be called just after the return from `start`.
+
 ## Exception Safety For Implementations Of abstract_work_thread_t
