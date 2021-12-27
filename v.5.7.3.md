@@ -27,3 +27,21 @@ so_5::close_retain_content(so_5::exceptions_enabled, ch1);
 // Close mchain with termination if 'close' throws.
 so_5::close_drop_content(so_5::terminate_if_throws, ch2);
 ```
+
+The motivation behind this change is simple. The experience shows that `close` is often called in contexts like destructors and catch-blocks. Usually, we don't expect exceptions here, but mchain's close can throw, it's a throwing method. So it's good to specify our expectations explicitly. It means that:
+
+```cpp
+some_class::~some_class()
+{
+  comm_ch_.close(so_5::terminate_if_throws, so_5::mchain_props::close_mode_t::drop_content);
+}
+```
+
+tells about exception safety much more than:
+
+```cpp
+some_class::~some_class()
+{
+  comm_ch_.close(so_5::mchain_props::close_mode_t::drop_content);
+}
+```
