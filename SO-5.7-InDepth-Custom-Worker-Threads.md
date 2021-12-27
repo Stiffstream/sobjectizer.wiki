@@ -5,3 +5,22 @@ Until v.5.7.3 there wasn't a possibility to specify a custom thread to be used b
 Since v.5.7.3 it is possible to instruct SObjectizer to use custom worker threads. This feature is based on two interfaces added in v.5.7.3: `so_5::disp::abstract_work_thread_t` and `so_5::disp::abstract_work_thread_factory_t`.
 
 Since v.5.7.3 a user can define his/her own worker thread type by implementing `so_5::disp::abstract_work_thread_t` interface. The user also has to define own thread factory by implementing `so_5::disp::abstract_work_thread_factory_t` interface. An instance of such a factory has to be created and specified in the params to a SObjectizer dispatcher or to the whole SObjectizer Environment. 
+
+# abstract_work_thread_t Interface
+
+A user has to define his/her own class that inherits `so_5::disp::abstract_work_thread_t` type and implements its pure virtual methods.
+
+At the moment `so_5::disp::abstract_work_thread_t` defines just two virtual methods that have to be implemented in a derived class:
+
+```cpp
+virtual void start( body_func_t thread_body ) = 0;
+virtual void join() = 0;
+```
+
+where `body_func_t` is defined that way:
+
+```cpp
+using body_func_t = std::function< void() >;
+```
+
+## Exception Safety For Implementations Of abstract_work_thread_t
