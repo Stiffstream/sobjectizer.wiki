@@ -767,7 +767,7 @@ class some_agent final : public so_5::agent_t
   }
   ...
 };
-```cpp
+```
 
 This approach works but has a couple of drawbacks:
 
