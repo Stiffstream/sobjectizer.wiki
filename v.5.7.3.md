@@ -105,3 +105,11 @@ class some_agent final : public so_5::agent_t
   ...
 };
 ```
+
+# More strict control for thread-safe event-handlers
+
+There is a possibility to subscribe a thread-safe event-handler. Such event-handler will be treated by adv_thread_pool dispatcher in a special way: several thread-safe handlers can be run at the same time on different threads. But thread-safe event-handlers have limitations: they can't change agent's state (can't switch agent from one state to another, can't create or drop subscriptions, and so on).
+
+Those limitations were controlled only when an agent was bound to adv_thread_pool dispatcher only. But if a thread-safe handler was invoked by a dispatcher of some other type, then there weren't such checks.
+
+Since v.5.7.3 actions performed in thread-safe handler are checked regardless of the dispatcher type.
