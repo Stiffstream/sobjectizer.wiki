@@ -292,7 +292,7 @@ while(has_some_work())
   ...
 }
 // Close chain and finish worker threads.
-close_retain_content(ch);
+so_5::close_retain_content(so_5::terminate_if_throws, ch);
 worker3.join();
 worker2.join();
 worker1.join();
@@ -721,7 +721,7 @@ private:
       else {
          // Data source is closed. No more data can be received.
          // Close the data chain and finish out work.
-         close_retain_content(m_data_ch);
+         so_5::close_retain_content(so_5::exceptions_enabled, m_data_ch);
          so_deregister_coop_normally();
       }
    }
