@@ -937,7 +937,7 @@ private:
         else {
             // Data source is closed. No more data can be received.
             // Close the data chain and finish our work.
-            m_data_ch->close();
+            so_5::close_retain_content(so_5::exceptions_enabled, m_data_ch);
             so_deregister_coop_normally();
         }
     }
