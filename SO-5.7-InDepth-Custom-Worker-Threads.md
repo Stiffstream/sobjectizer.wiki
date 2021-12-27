@@ -27,4 +27,8 @@ Method `start` has to start the execution of `thread_body` in the context of a s
 
 It should also be guaranteed that `join` can safely be called just after the return from `start`.
 
+The `join` method is an analog of `std::thread::join`: once called in should return only when the separate execution context finished the execution of `thread_body` passed to the previous call to `start`.
+
+SObjectizer guarantees that `join` is called for a thread only once after the successful call to `start`. If `start` throws then `join` isn't called.
+
 ## Exception Safety For Implementations Of abstract_work_thread_t
