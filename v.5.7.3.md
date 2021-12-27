@@ -57,3 +57,51 @@ Before v.5.7.3 SObjectizer used `std::thread` for making worker threads for disp
 * a user creates an instance of his/her own thread factory and specifies it to the params of a particular dispatcher or to the params of the whole SObjectizer Environment;
 * SObjectizer will use the specified factory for making new instances of worker threads.
 
+# New method so_deactivate_agent added to agent_t class
+
+New method `so_5::agent_t::so_deactivate_agent` deactivates the agent:
+
+* drops all agent's subscriptions (including deadletter handlers) and delivery filters;
+* switches the agent to a special state in that the agent does nothing and just waits for the deregistration.
+
+Being in a deactivated state an agent can't make new subscriptions and change its state.
+
+Deactivation is necessary sometimes if an agent falls in some *failed* state, can't continue its normal work, but can't be deregistered immediately because it's a part of bigger cooperation. In that case, the agent can be switched to a special state in that it will wait for the deregistration:
+
+```cpp
+
+class some_agent final : public so_5::agent_t
+{
+  state_t st_working{ this, "working" };
+  ...
+  void switch_to_failed_state()
+  {
+    // Notify some supervisor about the failure.
+    // It will deregister the whole cooperation with failed agent.
+    so_5::send<msg_failure>( supervisor_mbox(), ... );
+    // Deactivate the agent.
+    so_deactivate_agent();
+  }
+  ...
+  void so_define_agent() override
+  {
+    this >>= st_working;
+    ...
+  }
+  void evt_some_event(mhood_t<some_msg> cmd)
+  {
+    try
+    {
+      do_some_processing_of(*cmd);
+    }
+    catch(...)
+    {
+      // Processing failed, agent can't continue work normally.
+      // Have to switch it to the failed state and wait for
+      // the deregistration.
+      switch_to_failed_state();
+    }
+  }
+  ...
+};
+```
