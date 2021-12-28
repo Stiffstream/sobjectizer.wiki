@@ -161,3 +161,36 @@ int main()
     });
 }
 ```
+
+In the example above only one dispatcher will use a custom thread factory because that factory is specified in the parameters for that dispatcher. All other dispatchers (including the default one) will use the standard factory provided by SObjectizer.
+
+It is possible to set a custom factory for the whole SObjectizer Environment -- via the environment's parameters:
+
+```cpp
+int main()
+{
+  // Create an instance of the custom factory.
+  auto factory = std::make_shared<my_thread_factory>(...);
+  // Launch SObjectizer.
+  so_5::launch([](so_5::environment_t & env) {
+      // Create some agents as one coop.
+      env.introduce_coop([](so_5::coop_t & coop) {
+          // This agent will work on the default dispatcher.
+          // The default dispatcher will use a custom thread.
+          coop.make_agent<some_agent>(...);
+
+          // Create an active_obj dispatcher that will use the factory from SObjectizer.
+          auto ao_disp = so_5::disp::active_obj::make_dispatcher(
+              coop.environment());
+          // The following agents with be bound to a dispatcher with custom threads.
+          coop.make_agent_with_binder<another_agent>(ao_disp.binder(), ...);
+          coop.make_agent_with_binder<yet_another_agent>(ao_disp.binder(), ...);
+          ...
+        });
+    },
+    [factory](so_5::environment_params_t & params) {
+      // Set a custom thread factory to the whole environment.
+      params.work_thread_factory(factory);
+    });
+}
+```
