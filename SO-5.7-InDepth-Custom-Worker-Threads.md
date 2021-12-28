@@ -1,3 +1,18 @@
+Table of Contents
+=================
+
+   * [What Is It?](#what-is-it)
+   * [abstract_work_thread_t Interface](#abstract_work_thread_t-interface)
+      * [An Implementation Of abstract_work_thread_t Has To Be Thread Safe](#an-implementation-of-abstract_work_thread_t-has-to-be-thread-safe)
+      * [Implementations Of abstract_work_thread_t And Exceptions](#implementations-of-abstract_work_thread_t-and-exceptions)
+      * [A Very Simple Example Of Custom Thread](#a-very-simple-example-of-custom-thread)
+   * [abstract_work_thread_factory_t Interface](#abstract_work_thread_factory_t-interface)
+      * [An Implementation Of abstract_work_thread_factory_t Has To Be Thread Safe](#an-implementation-of-abstract_work_thread_factory_t-has-to-be-thread-safe)
+      * [A Very Simple Implementation Of Custom Thread Factory](#a-very-simple-implementation-of-custom-thread-factory)
+   * [How To Specify Own Thread Factory To SObjectizer](#how-to-specify-own-thread-factory-to-sobjectizer)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # What Is It?
 
 Until v.5.7.3 there wasn't a possibility to specify a custom thread to be used by SObjectizer dispatchers. But sometimes such a feature could be useful. For example, a specific thread stack size has to be set by `pthread_attr_setstacksize` in POSIX Thread, or some signal handlers have to be set for a new worker thread on Unix. But SObjectizer created worked thread by itself by using `std::thread` and didn't provide a way to tune new worker threads.

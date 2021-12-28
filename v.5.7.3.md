@@ -57,6 +57,8 @@ Before v.5.7.3 SObjectizer used `std::thread` for making worker threads for disp
 * a user creates an instance of his/her own thread factory and specifies it to the params of a particular dispatcher or to the params of the whole SObjectizer Environment;
 * SObjectizer will use the specified factory for making new instances of worker threads.
 
+See [Custom Worker Threads](SO-5.7-InDepth-Custom-Worker-Threads) for more details.
+
 # New method so_deactivate_agent added to agent_t class
 
 New method `so_5::agent_t::so_deactivate_agent` deactivates the agent:
