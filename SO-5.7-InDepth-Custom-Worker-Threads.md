@@ -122,3 +122,42 @@ public:
   }
 };
 ```
+
+# How To Specify Own Thread Factory To SObjectizer
+
+To specify an own thread factory to SObjectizer it's required to create an instance of that thread factory and then pass this instance to:
+
+* the params of a SObjectizer's dispatcher;
+* the params of the whole SObjectizer Environment.
+
+For example:
+
+```cpp
+class my_thread final : public so_5::disp::abstract_work_thread_t {...};
+class my_thread_factory final : public so_5::disp::abstract_work_thread_factory_t {...};
+...
+int main()
+{
+  // Create an instance of the custom factory.
+  auto factory = std::make_shared<my_thread_factory>(...);
+  // Launch SObjectizer.
+  so_5::launch([factory](so_5::environment_t & env) {
+      // Create some agents as one coop.
+      env.introduce_coop([factory](so_5::coop_t & coop) {
+          // This agent will work on the default dispatcher.
+          // The default dispatcher will use a standard SObjectizer's thread.
+          coop.make_agent<some_agent>(...);
+
+          // Create an active_obj dispatcher that will use the custom thread factory.
+          auto ao_disp = so_5::disp::active_obj::make_dispatcher(
+              coop.environment(),
+              "disp_with_my_threads",
+              so_5::disp::active_obj::disp_params_t{}.work_thread_factory(factory));
+          // The following agents with be bound to a dispatcher with custom threads.
+          coop.make_agent_with_binder<another_agent>(ao_disp.binder(), ...);
+          coop.make_agent_with_binder<yet_another_agent>(ao_disp.binder(), ...);
+          ...
+        });
+    });
+}
+```
