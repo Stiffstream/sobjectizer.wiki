@@ -35,8 +35,40 @@ SObjectizer guarantees that `join` is called for a thread only once after the su
 
 At the moment SObjectizer can't guarantee that `thread_func` passed to `start` won't throw.
 
-There is no requirement that a custom thread should intercept such an exception. But it is better to do so. If an exception from `thread_body` is intercepted then the call to `join` should be completed successfully.
+There is no requirement that a custom thread should intercept such an exception. If an exception from `thread_body` is intercepted then the call to `join` should be completed successfully.
 
 Method `start` can throw if it can't start execution of `thread_body` in a separate worker context. That exception has to be inherited from `std::exception`. That exception will be handled by SObjectizer. The `join` method won't be called if `start` throws.
 
 Please note that `join` isn't marked as `noexcept`. It's because `std::thread::join` is also not `noexcept`. Thus, `join` can throw. But the current version of SObjectizer can't cope with such an exception in most cases. It means that if `join` throws then the application will probably be terminated because of an exception from a `noexcept` method (like destructors of SObjectizer's dispatchers and so on).
+
+## A Very Simple Example Of Custom Thread
+
+A very simple implementation of a custom thread can look like this:
+
+```cpp
+class simple_custom_thread final : public so_5::disp::abstract_work_thread_t
+{
+  // Actual thread.
+  std::thread thread_;
+public:
+  simple_custom_thread() = default;
+
+  void start(body_func_t thread_body) override
+  {
+    // Start a new thread and run thread_body on it.
+    thread_ = std::thread{ [tb = std::move(thread_body)] () {
+        ... // Do some tuning of the new thread.
+        // Run thread_body without intercepting exceptions.
+        // It mean a crash of the whole application if thread_body throws,
+        // but we don't care in such a simple implementation.
+        tb();
+      }
+    };
+  }
+
+  void join() override
+  {
+    thread_.join();
+  }
+};
+```
