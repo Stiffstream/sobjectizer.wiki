@@ -83,7 +83,7 @@ At the moment `so_5::disp::abstract_work_thread_factory_t` defines just two virt
 virtual so_5::disp::abstract_work_thread_t &
 acquire( so_5::environment_t & env ) = 0;
 
-virtual void release( so_5::disp::abstract_work_thread_t & thread ) = 0;
+virtual void release( so_5::disp::abstract_work_thread_t & thread ) noexcept = 0;
 ```
 
 The `acquire` method should return a valid reference (not a pointer!) to an instance that implements the `abstract_work_thread_t` interface. It can be a reference to a dynamically allocated object, or to member of some aggregate, or something else. SObjectizer doesn't care about the nature of that instance.
@@ -93,6 +93,8 @@ SObjectizer will call `start` method for a returned thread instance.
 The `acquire` method has to throw an exception derived from `std::exception` if a new thread can't be acquired.
 
 The `release` method receives a reference acquired by a previous call to `acquire` method. The `release` method has to take all necessary actions for utilizing the returned thread object. For example, if `acquire` allocates a new thread object on every call then `release` has to deallocate the object passed to `release`.
+
+The `release` method must not throw because SObjectizer has no way to restore if `release` throws. Because of that `release` is marked as `noexcept`. 
 
 If `acquire` successes then SObjectizer guarantees that obtained thread object will be returned to the factory by calling `release` at the moment when SObjectizer no more needs that thread. The return occurs even if the thread object throws in its `start` method.
 
@@ -112,7 +114,7 @@ public:
     return *(new simple_custom_thread{});
   }
 
-  void release(so_5::disp::abstract_work_thread_t & thread) override
+  void release(so_5::disp::abstract_work_thread_t & thread) noexcept override
   {
     // It's a reference to an object created in a previous call to acquire.
     // So just deallocate it.
