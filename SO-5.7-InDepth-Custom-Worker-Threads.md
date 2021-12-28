@@ -206,3 +206,41 @@ int main()
     });
 }
 ```
+
+All standard SObjectizer's dispatchers have their own `disp_params_t` types and since v.5.7.3 there are `work_thread_factory` methods in all those types. The `work_thread_factory` method allows specifying a thread factory to be used by an instance of the dispatcher. If that method isn't called by a user then the dispatcher gets thread factory from the SObjectizer Environment. It means that the factory specified directly to a dispatcher has precedence on the default factory from the environment.
+
+```cpp
+class my_thread final : public so_5::disp::abstract_work_thread_t {...};
+class my_thread_factory final : public so_5::disp::abstract_work_thread_factory_t {...};
+class another_factory final : public so_5::disp::abstract_work_thread_factory_t {...};
+...
+int main()
+{
+  // Create an instance of the custom factory.
+  auto factory = std::make_shared<my_thread_factory>(...);
+  // Launch SObjectizer.
+  so_5::launch([](so_5::environment_t & env) {
+      // Create some agents as one coop.
+      env.introduce_coop([](so_5::coop_t & coop) {
+          // This agent will work on the default dispatcher.
+          // The default dispatcher will use the default factory from Environment.
+          coop.make_agent<some_agent>(...);
+
+          // Create an active_obj dispatcher that will use the custom thread factory.
+          auto ao_disp = so_5::disp::active_obj::make_dispatcher(
+              coop.environment(),
+              "disp_with_my_threads",
+              so_5::disp::active_obj::disp_params_t{}
+                .work_thread_factory(std::make_shared<another_factory>(..)));
+          // The following agents with be bound to a dispatcher with custom threads.
+          coop.make_agent_with_binder<another_agent>(ao_disp.binder(), ...);
+          coop.make_agent_with_binder<yet_another_agent>(ao_disp.binder(), ...);
+          ...
+        });
+    },
+    [factory](so_5::environment_params_t & params) {
+      // Set a custom thread factory to the whole environment.
+      params.work_thread_factory(factory);
+    });
+}
+```
