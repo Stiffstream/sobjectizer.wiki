@@ -31,6 +31,12 @@ The `join` method is an analog of `std::thread::join`: once called it should ret
 
 SObjectizer guarantees that `join` is called for a thread only once after the successful call to `start`. If `start` throws then `join` isn't called.
 
+## An Implementation Of abstract_work_thread_t Has To Be Thread Safe
+
+Methods of `abstract_work_thread_t` can be called from different threads. For example, `start` method can be called from one thread, but `release` will be called from another thread.
+
+SObjectizer guarantees that there won't be parallel calls to `start` and/or `release` from different threads. There will be a single call to `start` from some thread and, if that call success, there will be just a single call to `release` method from some (probably another) thread.
+
 ## Implementations Of abstract_work_thread_t And Exceptions
 
 At the moment SObjectizer can't guarantee that `thread_func` passed to `start` won't throw.
@@ -97,6 +103,12 @@ The `release` method receives a reference acquired by a previous call to `acquir
 The `release` method must not throw because SObjectizer has no way to restore if `release` throws. Because of that `release` is marked as `noexcept`. 
 
 If `acquire` successes then SObjectizer guarantees that obtained thread object will be returned to the factory by calling `release` at the moment when SObjectizer no more needs that thread. The return occurs even if the thread object throws in its `start` method.
+
+## An Implementation Of abstract_work_thread_factory_t Has To Be Thread Safe
+
+Methods of `abstract_work_thread_factory_t` can and in most cases will be called from different threads. For example, `acquire` method can be called from one thread, but `release` will be called from another thread.
+
+Several calls to `acquire` and `release` methods can be performed at the same time from different threads.
 
 ## A Very Simple Implementation Of Custom Thread Factory
 
