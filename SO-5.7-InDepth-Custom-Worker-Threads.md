@@ -94,3 +94,29 @@ The `acquire` method has to throw an exception derived from `std::exception` if 
 
 The `release` method receives a reference acquired by a previous call to `acquire` method. The `release` method has to take all necessary actions for utilizing the returned thread object. For example, if `acquire` allocates a new thread object on every call then `release` has to deallocate the object passed to `release`.
 
+If `acquire` successes then SObjectizer guarantees that obtained thread object will be returned to the factory by calling `release` at the moment when SObjectizer no more needs that thread. The return occurs even if the thread object throws in its `start` method.
+
+## A Very Simple Implementation Of Custom Thread Factory
+
+A very simple example of a custom thread factory can look like this:
+
+```cpp
+class simple_custom_factory final : public so_5::disp::abstract_work_thread_factory_t
+{
+public:
+  simple_custom_factory() = default;
+
+  so_5::disp::abstract_work_thread_t & acquire(so_5::environment_t & /*env*/) override
+  {
+    // Just allocate a new object on every call.
+    return *(new simple_custom_thread{});
+  }
+
+  void release(so_5::disp::abstract_work_thread_t & thread) override
+  {
+    // It's a reference to an object created in a previous call to acquire.
+    // So just deallocate it.
+    delete &thread;
+  }
+};
+```
