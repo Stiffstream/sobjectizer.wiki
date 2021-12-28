@@ -72,3 +72,16 @@ public:
   }
 };
 ```
+
+# abstract_work_thread_factory_t Interface
+
+A user has to define his/her own class that inherits `so_5::disp::abstract_work_thread_factory_t` type and implements its pure virtual methods.
+
+At the moment `so_5::disp::abstract_work_thread_factory_t` defines just two virtual methods that have to be implemented in a derived class:
+
+```cpp
+virtual so_5::disp::abstract_work_thread_t &
+acquire( so_5::environment_t & env ) = 0;
+
+virtual void release( so_5::disp::abstract_work_thread_t & thread ) = 0;
+```
