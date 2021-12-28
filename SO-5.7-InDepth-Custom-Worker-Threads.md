@@ -85,3 +85,12 @@ acquire( so_5::environment_t & env ) = 0;
 
 virtual void release( so_5::disp::abstract_work_thread_t & thread ) = 0;
 ```
+
+The `acquire` method should return a valid reference (not a pointer!) to an instance that implements the `abstract_work_thread_t` interface. It can be a reference to a dynamically allocated object, or to member of some aggregate, or something else. SObjectizer doesn't care about the nature of that instance.
+
+SObjectizer will call `start` method for a returned thread instance.
+
+The `acquire` method has to throw an exception derived from `std::exception` if a new thread can't be acquired.
+
+The `release` method receives a reference acquired by a previous call to `acquire` method. The `release` method has to take all necessary actions for utilizing the returned thread object. For example, if `acquire` allocates a new thread object on every call then `release` has to deallocate the object passed to `release`.
+
