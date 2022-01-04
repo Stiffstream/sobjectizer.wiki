@@ -212,6 +212,14 @@ so_5::mchain_t chain2 = create_mchain(env,
         so_5::mchain_props::overflow_reaction_t::remove_oldest);
 ```
 
+#### Size-Limited mchains And Timers
+
+Sending delayed/periodic messages to a mchain is treated differently:
+
+* there is no waiting if the mchain is full even if such waiting is specified for the chain. It's because the timer thread where the send is performed can't be suspended; all fired delayed/periodic messages have to be delivered by the timer thread as quickly as possible;
+
+* overflow_reaction_t::throw_exception is replaced by overflow_reaction_t::drop_newest. It means that exceptions are never thrown for attempts to push a message into full mchain if the timer thread performs that push.
+
 ## How To Receive And Handle Messages From Mchain?
 
 ### Receive And Handle Messages From One Mchain
