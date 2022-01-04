@@ -1,20 +1,24 @@
-* [Purpose](#purpose)
-* [More Details](#more-details)
-  * [Types of Mchains](#types-of-mchains)
-    * [More About Size\-limited Mchain](#more-about-size-limited-mchain)
-  * [How To Receive And Handle Messages From Mchain?](#how-to-receive-and-handle-messages-from-mchain)
-    * [Receive And Handle Messages From One Mchain](#receive-and-handle-messages-from-one-mchain)
-    * [Receive And Handle Messages From Several Mchains](#receive-and-handle-messages-from-several-mchains)
-  * [Sending Messages Via select() Function](#sending-messages-via-select-function)
-    * [Sending Messages To Several Chains](#sending-messages-to-several-chains)
-    * [Message Instance For send\_case()](#message-instance-for-send_case)
-    * [The Role Of handle\_n(), handle\_all(), empty\_timeout() And Other Modificators For select() With send\_case()](#the-role-of-handle_n-handle_all-empty_timeout-and-other-modificators-for-select-with-send_case)
-  * [Message Handlers](#message-handlers)
-  * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
-  * [Mchains as Mboxes](#mchains-as-mboxes)
-  * [Non\-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
+Table of Contents
+=================
 
-Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc.go)
+   * [Purpose](#purpose)
+   * [More Details](#more-details)
+      * [Types of Mchains](#types-of-mchains)
+         * [More About Size-limited Mchain](#more-about-size-limited-mchain)
+            * [Size-Limited Mchains And Timers](#size-limited-mchains-and-timers)
+      * [How To Receive And Handle Messages From Mchain?](#how-to-receive-and-handle-messages-from-mchain)
+         * [Receive And Handle Messages From One Mchain](#receive-and-handle-messages-from-one-mchain)
+         * [Receive And Handle Messages From Several Mchains](#receive-and-handle-messages-from-several-mchains)
+      * [Sending Messages Via select() Function](#sending-messages-via-select-function)
+         * [Sending Messages To Several Chains](#sending-messages-to-several-chains)
+         * [Message Instance For send_case()](#message-instance-for-send_case)
+         * [The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()](#the-role-of-handle_n-handle_all-empty_timeout-and-other-modificators-for-select-with-send_case)
+      * [Message Handlers](#message-handlers)
+      * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
+      * [Mchains as Mboxes](#mchains-as-mboxes)
+      * [Non-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 # Purpose
 
@@ -212,7 +216,7 @@ so_5::mchain_t chain2 = create_mchain(env,
         so_5::mchain_props::overflow_reaction_t::remove_oldest);
 ```
 
-#### Size-Limited mchains And Timers
+#### Size-Limited Mchains And Timers
 
 Sending delayed/periodic messages to a mchain is treated differently:
 
