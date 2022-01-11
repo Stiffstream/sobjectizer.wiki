@@ -46,6 +46,40 @@ some_class::~some_class()
 }
 ```
 
+The old deprecated calls will stay here in 5.7 forever, they will be removed only in 5.8 somewhere in the future (we don't have any plans for 5.8 at the moment). So it isn't necessary to change old calls to new ones, but you'll receive warnings from the compiler. To avoid those warnings you have to replace old calls of `close()`/`close_drop_content()`/`close_retain_content()` to new ones. For example, instead of:
+
+```cpp
+close_retain_content(chain);
+```
+
+you have to write:
+
+```cpp
+close_retain_content(so_5::exceptions_enabled, chain);
+```
+
+for noexcept-contexts. For noexcept-contexts (like destructors) you have to write:
+
+```cpp
+some_class::~some_class()
+{
+  ...
+  close_retain_content(so_5::terminate_if_throws, chain);
+  ...
+}
+```
+
+or
+
+```cpp
+some_class::~some_class()
+{
+  ...
+  try{ close_retain_content(so_5::exceptions_enabled, chain); } catch(...) {}
+  ...
+}
+```
+
 # A possibility to provide own threads to SObjectizer's dispatchers is introduced
 
 Version 5.7.3 introduces two new interfaces `so_5::disp::abstract_work_thread_t` and `so_5::disp::abstract_work_thread_factory_t` that allows to introduce own threads to SObjectizer.
