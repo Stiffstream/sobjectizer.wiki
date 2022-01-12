@@ -142,6 +142,12 @@ class some_agent final : public so_5::agent_t
 };
 ```
 
+Please note that the deactivated agent stays here until its coop is deregistered. For example, if the deactivated agent was bound to `active_obj` dispatcher then the dispatcher will hold a dedicated thread for that agent until the coop is gone. Only then the worker thread for that agent will be released.
+
+The deactivation means that the agent is still here, but does nothing. Because it is still here it will hold some resources allocated for it (like worker thread in `active_obj` dispatcher).
+
+Moreover, `so_evt_finish` will be called for deactivated agent the usual way. It can be helpful if `so_evt_start` and `so_evt_finish` are used for acquiring/releasing some external resources (like files, shared memory regions, database connections, and so on). The `so_evt_finish` for deactivated agent will be called during coop deregistration procedure (not at the moment of agent deactivation).
+
 # More strict control for thread-safe event-handlers
 
 There is a possibility to subscribe a thread-safe event-handler. Such event-handler will be treated by adv_thread_pool dispatcher in a special way: several thread-safe handlers can be run at the same time on different threads. But thread-safe event-handlers have limitations: they can't change agent's state (can't switch agent from one state to another, can't create or drop subscriptions, and so on).
