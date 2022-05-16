@@ -6,6 +6,8 @@ Every agent receives own MPSC mbox called *direct mbox*. That is mbox returned b
 
 Since v.5.7.4 it's possible to set a custom MPSC mbox as the direct mbox for an agent. It means that a user can implement own MPSC mbox with custom logic and then use such an mbox as the direct mbox for an agent. For, example, such mbox can prohibit sending of some types of messages or redirects some messages to another destinations.
 
+See the [corresponding Wiki section](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.7-InDepth-Custom-Direct-Mbox) for more details.
+
 # Delivery filters can now be used with MPSC mboxes
 
 Until v.5.7.4 delivery filters were unsupported by MPSC mboxes. Since v.5.7.4 it's possible to set a delivery mbox for MPSC mboxes implemented by SObjectizer and [so5extra](https://github.com/stiffstream/so5extra) companion project (so5extra supports this feature since v.1.5.1). It means that such code is expected to work now:
