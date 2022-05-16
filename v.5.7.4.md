@@ -17,5 +17,15 @@ void my_agent::so_define_agent() {
 }
 ```
 
+It also means that a delivery filter can be set for a mutable message, but instead of `so_set_delivery_filter` a new method `so_set_delivery_filter_for_mutable_msg` has to be used:
+
+```c++
+void my_agent::so_define_agent() {
+  so_set_delivery_filter_for_mutable_msg( so_direct_mbox(),
+    []( const some_message & msg ) {...} );
+ ...
+}
+```
+
 **NOTE.** Since v.5.7.4 `so_direct_mbox` can return a custom mbox. The support of delivery filters for custom MPSC mbox implementation isn't under the control of SObjectizer. So if a custom mbox is returned by `so_direct_mbox` an attempt to set a delivery filter for it could fail.
 
