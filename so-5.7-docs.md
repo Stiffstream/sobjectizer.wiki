@@ -38,6 +38,7 @@ In-Depth serie:
 * [Event Queue Hooks](SO-5.7-InDepth-Event-Queue-Hooks)
 * [Stop Guards](SO-5.7-InDepth-Stop-Guards)
 * [Custom Worker Threads](SO-5.7-InDepth-Custom-Worker-Threads)
+* [Custom Direct Mbox](SO-5.7-InDepth-Custom-Direct-Mbox)
 
 Experimental feature(s):
 
