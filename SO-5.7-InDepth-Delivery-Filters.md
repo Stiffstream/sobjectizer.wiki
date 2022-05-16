@@ -115,7 +115,27 @@ In that case, an agent will receive all three messages. The first one because th
 
 This approach could be a surprise for a developer if the developer thinks that delivery filter applies for messages which are in the agent's queue. It is not true.
 
-# Delivery filters and MPSC-mboxes and mutable messages.
+# Delivery filters and MPSC-mboxes and mutable messages
+
+Since v.5.7.4 SObjectizer supports delivery filters for MPSC-mboxes. At standard implementations of MPSC-mboxes from SObjectizer allows setting a delivery filter. So it's possible to write code like that (please note the use of `so_set_delivery_filter_for_mutable_msg`):
+
+```c++
+void my_agent::so_define_agent()
+{
+  // Set delivery filter for ordinary, immutable message.
+  // This filter won't be called if my_msg is sent via
+  // so_5::send< so_5::mutable_msg<my_msg> >(...).
+  so_set_delivery_filter( so_direct_mbox(), [](const my_msg & msg) {...} );
+
+  // Set delivery filter for mutable message.
+  // This filter will be called if another_msg is sent via
+  // so_5::send< so_5::mutable_msg<another_msg> >(...),
+  // but won't be called for ordinary, immutable message.
+  so_set_delivery_filter_for_mutable_msg( so_direct_mbox(), [](const another_msg & msg) {...} );
+  
+  ...
+}
+```
 
 **FIXME: this part has to be written!**
 
