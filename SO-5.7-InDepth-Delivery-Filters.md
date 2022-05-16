@@ -1,3 +1,5 @@
+# Introduction
+
 There are situations when an agent must filter the messages received. A good example is receiving run-time monitoring information from SObjectizer Environment (see [Run-Time Monitoring](SO-5.7-InDepth-Runtime-Monitoring)): there are a lot of messages and an agent have to handle only a few of them:
 
 ```cpp
@@ -113,9 +115,11 @@ In that case, an agent will receive all three messages. The first one because th
 
 This approach could be a surprise for a developer if the developer thinks that delivery filter applies for messages which are in the agent's queue. It is not true.
 
-**Important note.** *A delivery filter can be set only for MPMC-mbox. It is impossible to set a delivery filter to a MPSC (direct) mbox.*
+# Delivery filters and MPSC-mboxes and mutable messages.
 
-It is because the main purpose of MPSC-mbox is to be a very fast and efficient direct channel to an agent. Any additional checking will slow down the work of MPSC-mbox.
+**FIXME: this part has to be written!**
+
+# Requirements for delivery filters
 
 There are some demands to delivery filters implementations:
 
@@ -123,6 +127,8 @@ There are some demands to delivery filters implementations:
 * delivery filter must be thread-safe. It is because it will be called on different working threads, probably at the same time;
 
 In the ideal case, a delivery filter must be represented by a small and light side-effect free lambda-function (like in the example above).
+
+# Delivery filters and subscriptions
 
 The delivery filter setup and the event subscription is different, not tightly related operations. It is possible to set up delivery filter without subscribing to that message. It is also possible to subscribe to message without setting a delivery filter up.
 
