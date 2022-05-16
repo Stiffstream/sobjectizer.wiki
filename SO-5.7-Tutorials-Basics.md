@@ -405,7 +405,7 @@ The main differences between MPSC and MPMC mboxes are:
 
 * the inability to subscribe to the messages from the mbox except for the owner of mbox;
 * it is possible to send mutable messages into MPSC mboxes, but this is impossible for MPMC mboxes (more about mutability and immutability of messages below);
-* delivery filters can be set only to MPMC mboxes;
+* delivery filters are expected to work with MPMC mboxes. MPSC mboxes may support delivery filters (since v.5.7.4), but it depends on the implementation of a MPSC mboxes (for some of them delivery filters have no sense);
 
 Sending to agent's direct MPSC mbox is performed via `so_5::send()`:
 
