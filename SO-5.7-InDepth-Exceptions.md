@@ -251,7 +251,7 @@ public :
       const std::exception & ex,
       const so_5::coop_handle_t & coop) noexcept override
    {
-      logger_->alert( "Unhandled exception from coop '{}': {}", coop_name, ex.what() );
+      logger_->alert( "Unhandled exception from coop '{}': {}", coop, ex.what() );
    }
 private :
    std::shared_ptr< spdlog::logger > logger_;
