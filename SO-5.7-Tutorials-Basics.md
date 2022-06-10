@@ -752,7 +752,7 @@ env.introduce_coop([](so_5::coop_t & coop) {
 That pointer can be used for some reasonable actions. For example if we have to get the direct mbox of the new agent:
 
 ```c++
-env.introduce_coop([](so_5::coop_t & coop) {
+env.introduce_coop([&](so_5::coop_t & coop) {
   // Creation of an agent.
   auto * my_agent_ptr = coop.make_agent<my_agent>(...);
   // Creation of another agent with passing direct mbox of my_agent to it.
@@ -783,6 +783,8 @@ env.register_coop(std::move(coop_holder));
 ```
 
 The logic is simple: an agent can start and complete its work just inside `register_coop`. It means that agent can be destroyed before `register_coop` returns and you will have a dangling pointer to the destroyed agent.
+
+So, user creates an agent, but after passing the agent to a coop the lifetime of the agent is under control of SObjectizer and only SObjectizer decides when the agent will be destroyed. 
 
 Sometimes an agent from a child coop has to hold a pointer to the parent agent:
 
