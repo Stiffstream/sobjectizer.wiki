@@ -19,6 +19,7 @@ The actual information about obtaining and building SObjectizer can be found in 
 In-Depth serie:
 
 * [Agent States](SO-5.7-InDepth-Agent-States)
+* [Cooperations Of Agents](SO-5.7-InDepth-Coops)
 * [Messages Of Arbitrary Types](SO-5.7-InDepth-User-Type-Msg)
 * [Message Holder](SO-5.7-InDepth-Message-Holder)
 * [Send Functions](SO-5.7-InDepth-Send-Functions)
