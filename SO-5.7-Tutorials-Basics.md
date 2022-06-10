@@ -1,6 +1,7 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
    * [SObjectizer Environment](#sobjectizer-environment)
       * [Starting SObjectizer Environment by launch() function](#starting-sobjectizer-environment-by-launch-function)
@@ -14,6 +15,7 @@ Table of Contents
    * [Agents](#agents)
       * [Agent's priority](#agents-priority)
       * [Thread safety for event handlers](#thread-safety-for-event-handlers)
+      * [Is it a good idea to hold a pointer to an agent?](#is-it-a-good-idea-to-hold-a-pointer-to-an-agent)
    * [Dispatchers](#dispatchers)
    * [Delayed and Periodic Messages/Signals](#delayed-and-periodic-messagessignals)
    * [Agent's States](#agents-states)
@@ -719,6 +721,102 @@ class a_cryptographer_t : public so_5::agent_t
         void evt_decrypt( const msg_decrypt & evt ) { ... }
     };
 ```
+
+## Is it a good idea to hold a pointer to an agent?
+
+Agents in SObjectizer are dynamically allocated objects. A user controls only a moment of the creation of an agent. In most case it's a moment of calling `coop_t::make_agent` method:
+
+```c++
+env.introduce_coop([](so_5::coop_t & coop) {
+  // Creation of an agent.
+  coop.make_agent<my_agent>(...);
+```
+
+Sometimes agents are created by `std::make_unique` or even by a raw `new` operator:
+
+```c++
+auto coop_holder = env.make_coop();
+auto my_agent_ptr = std::make_unique<my_agent>(...);
+...
+coop_holder->add_agent(std::move(my_agent_ptr));
+```
+
+Anyway, regardless of the creation method a user can obtain a pointer to the new agent. For example:
+
+```c++
+env.introduce_coop([](so_5::coop_t & coop) {
+  // Creation of an agent.
+  auto * my_agent_ptr = coop.make_agent<my_agent>(...);
+```
+
+That pointer can be used for some reasonable actions. For example if we have to get the direct mbox of the new agent:
+
+```c++
+env.introduce_coop([](so_5::coop_t & coop) {
+  // Creation of an agent.
+  auto * my_agent_ptr = coop.make_agent<my_agent>(...);
+  // Creation of another agent with passing direct mbox of my_agent to it.
+  coop.make_agent<another_agent>(my_agent_ptr->so_direct_mbox());
+```
+
+But it is safe to hold a pointer to the agent until `register_coop` starts its work. For example:
+
+```c++
+//
+// A case with introduce_coop.
+//
+my_agent * my_agent_ptr = nullptr;
+env.introduce_coop([](so_5::coop_t & coop) {
+  my_agent_ptr = coop.make_agent<my_agent>(...);
+  ... // It's safe to use my_agent_ptr now.
+});
+// DO NOT USE my_agent_ptr after the return from introduce_coop!
+
+//
+// A case with add_agent and register_coop.
+//
+auto coop_holder = env.make_coop();
+my_agent * my_agent_ptr = coop_holder.add_agent(std::make_unique<my_agent>(...));
+... // It's safe to use my_agent_ptr now.
+env.register_coop(std::move(coop_holder));
+// DO NOT USE my_agent_ptr after the call of register_coop.
+```
+
+The logic is simple: an agent can start and complete its work just inside `register_coop`. It means that agent can be destroyed before `register_coop` returns and you will have a dangling pointer to the destroyed agent.
+
+Sometimes an agent from a child coop has to hold a pointer to the parent agent:
+
+```c++
+class parent final : public so_5::agent_t
+{
+public:
+  ...
+  void some_useful_method() {...}
+};
+
+class child final : public so_5::agent_t
+{
+  parent * m_parent;
+  ...
+public:
+  child(context_t ctx, parent * p)
+    : so_5::agent_t{std::move(ctx)}
+    , m_parent(p)
+  {}
+  ...
+  void evt_some(mhood_t<msg_some>) {
+    m_parent->some_useful_method(); // (1)
+  }
+};
+```
+
+This use of a pointer to the parent agent (an agent from the parent coop if be precise) is safe in the sense that SObjectizer guarantees that agents from the parent coop will be destroyed after agents from a child coop.
+
+But holding pointers to working agents is a bad idea in general because it introduces some form of state sharing (probably for sharing of mutable state). But SObjectizer is intended to avoid sharing state between agents and all communications have to be performed via mboxes and mchains.
+
+So there is an unwritten rule: do not store pointers to running agents, it isn't good.
+
+This rule can be broken, of course if you have to receive the maximum performance. But it isn't recommended and should be taken with an additional care.
 
 # Dispatchers
 
