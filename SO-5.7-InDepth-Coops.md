@@ -4,13 +4,14 @@ This part of InDepth series is dedicated to such an important feature as coopera
 
 * parent-child relationship;
 * resource lifetime management;
-* reg/dereg notificators.
+* reg/dereg notificators;
+* some details of register_coop and deregister_coop operations.
 
 If you don't understand what a cooperation is then please return and re-study the Basic part of SObjectizer's tutorials.
 
 # Parent-Child Relationship
 
-## Some Common Words About Children Cooperations
+## Some Common Words About Child Cooperation
 
 Cooperation (or coop in short) is a way for binding several tightly related agents into a whole entity.
 
@@ -43,7 +44,7 @@ But how could it be done?
 
 Such a feature as child coop is coming into play here.
 
-SObjectizer-5 allows to mark new coop as a child of any existing coop. In this case SObjectizer guarantees that all children coops will be deregistered and destroyed before its parent coop.
+SObjectizer-5 allows to mark new coop as a child of any existing coop. In this case SObjectizer guarantees that all child coops will be deregistered and destroyed before its parent coop.
 
 It means that if we have, for example, a parent coop with a child coop and do call:
 
@@ -53,15 +54,15 @@ env.deregister_coop( parent_coop_id, so_5::dereg_reason::normal );
 
 Then SObjectizer-5 will deregister and destroy the child coop and only then the parent coop will be deregistered and destroyed.
 
-A child coop could have its own children coops too.
+A child coop could have its own child coops too.
 
-It means that a `request_receiver` coop could have any number of children coops like `request_processor_1`, `request_processor_2` and so on.
+It means that a `request_receiver` coop could have any number of child coops like `request_processor_1`, `request_processor_2` and so on.
 
 All of them will be automatically destroyed when the top-level parent coop `manager` is deregistered.
 
-Parent-child relationship between coops allows to build coops hierarchies: a top-level coop creates children coops, those create its own children coops and so on.
+Parent-child relationship between coops allows to build coops hierarchies: a top-level coop creates child coops, those create its own child coops and so on.
 
-If a top-level coop is being deregistered for some reason then all its children coops (and children of children and so on) will be deregistered too. A programmer could not take care of this.
+If a top-level coop is being deregistered for some reason then all its child coops (and children of children and so on) will be deregistered too. A programmer could not take care of this.
 
 ## How A Child Coop Can Be Registered
 
