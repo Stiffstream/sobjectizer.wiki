@@ -45,3 +45,19 @@ Experimental feature(s):
 
 * [Testing](SO-5.7-Experimental-Testing)
 
+# API Reference Manual
+
+If you need an API Reference Manual then you can build it by yourself using the [Doxygen](https://doxygen.nl/) tool:
+
+```sh
+git clone https://github.com/Stiffstream/sobjectizer
+cd sobjectizer/doxygen
+doxygen
+cd ../dev/doc/html
+index.html
+```
+
+Or you can find an already generated documentation [here](https://stiffstream.com/en/docs/sobjectizer/so_5-7/index.html).
+
+
+
