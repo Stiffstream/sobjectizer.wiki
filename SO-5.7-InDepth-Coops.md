@@ -362,3 +362,104 @@ To make things more complex it's necessary to mention the presence of child coop
 
 If you need to know when a coop is destroyed you can use coop_dereg_notificatiors.
 
+## Why It's Dangerous To Start Agent's Work In so_define_agent
+
+The registration of a coop is an asynchronous operation that can take some time. The return from `register_coop` tells a user that the new coop is fully registered inside the SObjectizer Environment and agents from the registered coop are about to start. But due to the asynchronous and multithreading nature of SObjectizer a user can't know if agents have already started or not yet. Calls of `so_evt_start` can be completed before the return from `register_coop` or some time after.
+
+Sometimes the execution of `so_evt_start` may start some time after the return from `register_coop`. This is because SObjectizer sends a special initial message for each new agent, and this message is queued in the agent's queue, and we don't know when it will be dequeued and processed ("processed" means that `so_evt_start` is called for the agent). For example, if we bind our agent to a dispatcher that is currently busy (has many unprocessed messages in the queue), then the initial message for our agent will wait while all previous messages stored in the queue are dequeued and processed.
+
+The only agent's method that is guaranteed to be called and completed inside the `register_coop` call is the `so_define_agent` method.
+
+Sometimes it creates a temptation to use the `so_define_agent` method for starting agent's work. This temptation can be especially strong in cases where new agents have to perform some important actions and we can't continue our work without the results of those actions. Let's imagine something like that:
+
+```cpp
+void parent_agent::evt_init_device(mhood_t<msg_dev_params> cmd)
+{
+  // We have to create a device manager that initializes the device.
+  so_environment().introduce_coop([&](so_5::coop_t & coop) {
+      auto disp = ... // Creating a dispatcher for a new agent. 
+      coop.make_agent_with_binder<device_manager>(
+        disp.binder(),
+        ... /* agent's parameters */ );
+    });
+  // Trying to read data from the device.
+  auto data = read_device();
+}
+```
+
+If we think that a new `device_manager` has completed all required actions in its `so_evt_start` before we call `read_device`, we're wrong. The `so_evt_start` for the new agent could not be started yet!
+
+In that case one may think: "Let's start the work in so_define_agent()".
+
+And this is a dangerous path. Don't go that way.
+
+First of all, `so_define_agent` is called in a different working context. It's called on the thread where the `register_coop` is called. But this may not be the worker thread of the new agent. So `so_evt_start`, `so_evt_finish`, and all other event handlers will be called on a different worker thread. This can be important if you're working with thread-local values (directly or indirectly).
+
+But the main reason is that an agent doesn't have its event queue when `so_define_agent` is working. The binding of an agent to an event queue is performed after all `so_define_agent` methods are completed.
+
+It may look a bit odd at first: we make subscriptions in `so_define_agent` but an agent has no event queue at that moment, and any messages delivered because of those subscriptions will be ignored. But that's the way SObjectizer works and there are some reasons for this behavior. Exception safety, for example: if there are multiple agents in an our coop and one of them throws in `so_define_agent`, then we can rollback the whole registration procedure.
+
+Anyway, an agent doesn't have an event queue while the `so_define_agent` works.
+
+Let's imagine that we have two agents in our coop that do something like that:
+
+```cpp
+class first_agent final : public so_5::agent_t
+{
+  so_5::mbox_t m_target;
+public:
+  ...
+  void set_target(const so_5::mbox_t & v) { m_target = v; }
+
+  void so_define_agent() override {
+    so_subscribe_self().event(...);
+
+    // Sending a message to another agent.
+    so_5::send<msg_do_something>(m_target, ...);
+  }
+};
+
+class second_agent final : public so_5::agent_t
+{
+  so_5::mbox_t m_target;
+public:
+  ...
+  void set_target(const so_5::mbox_t & v) { m_target = v; }
+
+  void so_define_agent() override {
+    so_subscribe_self().event(...);
+
+    // Sending a message to another agent.
+    so_5::send<msg_do_something_else>(m_target, ...);
+  }
+};
+```
+
+And we register those agents in the same coop:
+
+```cpp
+env.introduce_coop([](so_5::coop_t & coop) {
+  auto * first = coop.make_agent<first_agent>(...);
+  auto * second = coop.make_agent<second_agent>(...);
+  first->set_target(second->so_direct_mbox());
+  second->set_target(first->so_direct_mbox());
+});
+```
+
+In that case messages `msg_do_something` and `msg_do_something_else` will be lost because the destinations won't have event queues to store the messages sent.
+
+That all means that `so_define_agent` has to be used only for subscribing an agent to messages and to changing the agent's initial state. All actual agent's work has to be postponed to the `so_evt_start` event.
+
+## Some Details About so_evt_start Method
+
+The `so_evt_start` method is the first agent's method that is called on the agent's working context. For example, if an agent is bound to the active_obj dispatcher then `so_evt_start` will be called on a new worker thread created for that agent by the active_obj dispatcher.
+
+The `so_evt_start` method is called as a result of handling the initial internal message sent to the agent during registration procedure (at step 4 of the description above). This means that `register_coop` first calls the `so_define_agent` method for all agents from the coop (and agents have no event queue at this point), then `register_coop` binds all agents to their event queues and sends initial internal messages to those queues.
+
+But message sending is an asynchronous action and that means that the first agent can receive the initial internal message before the `register_coop` sends the same message to the next agent from the same coop. It may be dangerous because some agents from one coop may complete `so_evt_start` before other agents even receive the initial internal message.
+
+To protect a user from such a situation SObjectizer handles the initial internal messages in a special way: `so_evt_start` isn't called until the initial messages have been sent to all of coop's agents.
+
+Let's imagine that we have three agents in the coop and all agents are bound to different contexts. The `register_agent` sends the initial message to the first agent and this message is processed without any delay (e.g. it will be dequeued immediately after enqueuing). SObjectizer will try to call `so_evt_start` for the first agent, but it'll see that not all initial messages have been sent yet. So SObjectizer will suspend processing the initial message for the first agent until all initial messages have been sent. Only then will SObjectizer resume message processing for the first agent and call `so_evt_start`.
+
+Note that this waiting within the initial message processing will suspend the agent's worker thread for some time (and that thread can't process other messages until `so_evt_start` will be called and finished). 
