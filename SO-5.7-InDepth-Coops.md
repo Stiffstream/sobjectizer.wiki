@@ -1,3 +1,18 @@
+Table of Contents
+=================
+
+   * [Intro](#intro)
+   * [Parent-Child Relationship](#parent-child-relationship)
+      * [Some Common Words About Child Cooperation](#some-common-words-about-child-cooperation)
+      * [How A Child Coop Can Be Registered](#how-a-child-coop-can-be-registered)
+   * [Resource Lifetime Management](#resource-lifetime-management)
+   * [Reg/Dereg Notificators](#regdereg-notificators)
+   * [Registration And Deregistration Of A Cooperation Are Asynchronous And Potentially Long Lasting Procedures](#registration-and-deregistration-of-a-cooperation-are-asynchronous-and-potentially-long-lasting-procedures)
+      * [Why It's Dangerous To Start Agent's Work In so_define_agent](#why-its-dangerous-to-start-agents-work-in-so_define_agent)
+      * [Some Details About so_evt_start Method](#some-details-about-so_evt_start-method)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Intro
 
 This part of InDepth series is dedicated to such an important feature as cooperations. In particular:
