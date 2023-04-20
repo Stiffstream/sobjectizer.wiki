@@ -1,3 +1,19 @@
+Table of Contents
+=================
+
+   * [Introduction](#introduction)
+      * [Example 1: Big Messages](#example-1-big-messages)
+      * [Example 2: Messages With Moveable Data Inside](#example-2-messages-with-moveable-data-inside)
+      * [There Are Some Workarounds Of Course...](#there-are-some-workarounds-of-course)
+   * [The Real Solution: Mutable Messages](#the-real-solution-mutable-messages)
+   * [Safety Of Mutable Messages](#safety-of-mutable-messages)
+   * [Immutable And Mutable Message Are Different](#immutable-and-mutable-message-are-different)
+   * [Conversion Into An Immutable Message](#conversion-into-an-immutable-message)
+   * [Mutable Messages And Timers](#mutable-messages-and-timers)
+   * [Signals Can't Be Mutable](#signals-cant-be-mutable)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Introduction
 
 Since the very beginning there were only immutable messages in SObjectizer-5.
