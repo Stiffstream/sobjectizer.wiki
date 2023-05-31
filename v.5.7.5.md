@@ -48,14 +48,16 @@ io_context object, but the reference to the io_context object is already
 invalid.
 
 Since v.5.7.5 the order of the destruction is reversed: the agent is destroyed
-first, only then the disp_binder is destroyed.
+first, only then the disp_binder is destroyed. It is achieved by storing a smart
+pointer to disp_binder inside an agent. It means that while the agent is alive
+the disp_binder is alive too. When the agent is destroyed the reference count
+to disp_binder is decremented and disp_binder may be destroyed.
 
 **ATTENTION**. Strictly speaking, the destructor of a coop doesn't directly
 destroy disp_binders and agents. It just decrements the reference count (smart
-pointers are used for holding disp_binders and agents). Usually, decrementing of
+pointers are used for holding agents). Usually, decrementing of
 the reference count leads to the destruction of these objects, because the coop
 is the only holder of such smart pointers. However, there may be much more
 complex cases where decrementing of the reference count in the coop's
-destructors won't destroy disp_binders and/or agents, because someone else still
+destructors won't destroy agents, because someone else still
 holds smart pointers to them.
-
