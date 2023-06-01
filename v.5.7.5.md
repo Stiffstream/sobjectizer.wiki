@@ -20,7 +20,7 @@ agent A (via pointer to A stored inside the mbox), but that pointer isn't valid
 after deregistration of the A's coop.
 
 Since v.5.7.5 an MPSC mbox holds a reference to the SObjectizer Environment and
-returns this reference from `environment()` method. So it's save to call
+returns this reference from `environment()` method. So it's safe to call
 `environment()` even after deregistration of the single consumer of that mbox.
 
 **ATTENTION**. It's safe to call mbox's `environment()` method only while the
