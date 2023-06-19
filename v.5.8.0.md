@@ -2,6 +2,30 @@
 
 This page describes changes and new features of v.5.8.0.
 
+Table of Contents
+=================
+
+   * [Deprecated stuff removed](#deprecated-stuff-removed)
+   * [The noexcept attribute is now more widely used than in previous versions](#the-noexcept-attribute-is-now-more-widely-used-than-in-previous-versions)
+      * [The so_5::agent_t::so_exception_reaction() is noexcept now](#the-so_5agent_tso_exception_reaction-is-noexcept-now)
+   * [The so_5::abstract_message_box_t interface has been changed](#the-so_5abstract_message_box_t-interface-has-been-changed)
+      * [New type message_delivery_mode_t and delivery_mode parameter for do_deliver_message method](#new-type-message_delivery_mode_t-and-delivery_mode-parameter-for-do_deliver_message-method)
+      * [Mboxes do not deal with message limits since v.5.8.0](#mboxes-do-not-deal-with-message-limits-since-v580)
+   * [A new message_sink abstraction has been introduced](#a-new-message_sink-abstraction-has-been-introduced)
+      * [New helper classes so_5::single_sink_binding_t and and so_5::multi_sink_binding_t](#new-helper-classes-so_5single_sink_binding_t-and-and-so_5multi_sink_binding_t)
+   * [unique_subscribers mbox is now a part of SObjectizer Core](#unique_subscribers-mbox-is-now-a-part-of-sobjectizer-core)
+   * [New method so_5::environment_t::introduce_named_mbox() has been added](#new-method-so_5environment_tintroduce_named_mbox-has-been-added)
+   * [New method so_5::agent_t::so_low_level_exec_as_event_handler has been added](#new-method-so_5agent_tso_low_level_exec_as_event_handler-has-been-added)
+   * [Several steps towards noexcept-ness of coop deregistration procedure](#several-steps-towards-noexcept-ness-of-coop-deregistration-procedure)
+      * [Refactored chain of coops for final deregistration](#refactored-chain-of-coops-for-final-deregistration)
+      * [The so_5::event_queue_t interface has been changed](#the-so_5event_queue_t-interface-has-been-changed)
+      * [A couple of new dispatchers: nef_one_thread and nef_thread_pool](#a-couple-of-new-dispatchers-nef_one_thread-and-nef_thread_pool)
+   * [Refactoring of SObjectizer's internals](#refactoring-of-sobjectizers-internals)
+      * [Format of several swap and operator= have been fixed](#format-of-several-swap-and-operator-have-been-fixed)
+      * [Modification of so_5::outliving_reference_t](#modification-of-so_5outliving_reference_t)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # Deprecated stuff removed
 
 Functions/methods/constants marked as `[[deprecated]]` in previous versions are now removed. 
