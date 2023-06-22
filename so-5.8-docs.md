@@ -40,6 +40,7 @@ In-Depth serie:
 * [Stop Guards](SO-5.8-InDepth-Stop-Guards)
 * [Custom Worker Threads](SO-5.8-InDepth-Custom-Worker-Threads)
 * [Custom Direct Mbox](SO-5.8-InDepth-Custom-Direct-Mbox)
+* [Message Sinks](SO-5.8-InDepth-Message-Sinks)
 
 Experimental feature(s):
 
