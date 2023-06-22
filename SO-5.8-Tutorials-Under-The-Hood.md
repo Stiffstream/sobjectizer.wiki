@@ -222,7 +222,7 @@ Initially, there were only MPMC mboxes, because M:N mode is enough for solving m
 
 MPMC-mbox delivers a message to all subscribed agents. How many those agents (just one, several thousand or no one) is just a detail of work. MPMC-mbox holds a map of message types and lists of subscribers. A working scheme of MPMC-mbox can be expressed this way:
 
-![MPMC-mbox Scheme](so-5.8-docs/tutorials/img/underhood_mpmc_mbox.png)
+![MPMC-mbox since to v.5.8.0](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_post_5_8.jpg)
 
 Here Msg1, Msg2, ..., MsgN are the types of messages on that agents are subscribed.
 
