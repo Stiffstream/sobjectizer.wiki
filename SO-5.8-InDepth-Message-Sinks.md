@@ -1,6 +1,27 @@
+Table of Contents
+=================
+
+   * [The problem and the proposed solution](#the-problem-and-the-proposed-solution)
+      * [The standard single_sink_binding_t and multi_sink_binding_t classes](#the-standard-single_sink_binding_t-and-multi_sink_binding_t-classes)
+         * [The lifetime of single_sink_binding_t and multi_sink_binding_t objects](#the-lifetime-of-single_sink_binding_t-and-multi_sink_binding_t-objects)
+   * [message_sinks and delivery filters](#message_sinks-and-delivery-filters)
+   * [Some technical details](#some-technical-details)
+      * [abstract_message_sink_t](#abstract_message_sink_t)
+         * [Importance of redirection_deep value](#importance-of-redirection_deep-value)
+         * [Handling of message limits for agents](#handling-of-message-limits-for-agents)
+      * [abstract_sink_owner_t and msink_t](#abstract_sink_owner_t-and-msink_t)
+      * [simple_sink_owner_t](#simple_sink_owner_t)
+      * [Comparison of pointers to message_sinks](#comparison-of-pointers-to-message_sinks)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # The problem and the proposed solution
 
-In SObjectizer prior to v.5.8.0 only agents can be used to subscribe to messages from message boxes. This meant that only agents could be a destination for message delivery. But there were cases where the only one type of destination was a limitation.
+In SObjectizer prior to v.5.8.0 only agents can be used to subscribe to messages from message boxes. This meant that only agents could be a destination for message delivery.
+
+![MPMC-mbox prior to v.5.8.0](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_pre_5_8.jpg)
+
+But there were cases where the only one type of destination was a limitation.
 
 For example, we could have an agent that receives and handles messages of type MsgA and MsgB from own direct mbox:
 
@@ -94,6 +115,8 @@ This approach works, but it has at least two serious flaws:
 To simplify handling scenarios like that a new abstraction, message_sink, has been introduced in v.5.8.0.
 
 A message_sink is the destination to messages sent to a mbox. It means that since v.5.8.0 mboxes hold references to messages sinks, not to agents in the subscription info. And starting from v.5.8.0 agents are just one type of message_sink. There could be other types: custom (written by a user) or standard (implemented by SObjectizer-5 Core).
+
+![MPMC-mbox since to v.5.8.0](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_post_5_8.jpg)
 
 Message boxes in v.5.8.0 receive references to message_sinks during subscription/unsubscription and setting/dropping delivery filters, and that is reflected in new formats of `abstract_message_box_t` methods:
 
