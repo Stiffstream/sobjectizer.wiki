@@ -4,7 +4,7 @@ In this document, we'll try to look under the SObjectizer's hood and see from wh
 
 We'll start from that thing as SObjectizer Environment (or SOEnv for short). SOEnv is a container inside that all SObjectizer-related entities are created and are working: agents, coops, dispatchers, message boxes, timers, and so on. Like on that picture:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_single_soenv.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_single_soenv.jpg)
 
 To start work with SObjectizer it is necessary to create and run an instance of SOEnv. For example, in that code, a developer creates an instance of SOEnv manually as an instance of `so_5::wrapped_env_t` class:
 
@@ -31,7 +31,7 @@ int main() {
 ```
 It allows to get the following picture:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_several_soenv.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_several_soenv.jpg)
 
 ## What are the SObjectizer Environment responsibilities?
 
@@ -48,7 +48,7 @@ When a user wants to add agents to a SOEnv, the SOEnv should perform the registr
 
 SOEnv holds a repository of registered coops. During the registration and deregistration procedures, SOEnv modifies that repository.
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo.jpg)
 
 So, as a resume:
 
@@ -73,7 +73,7 @@ Another example: a small application that works with the network via Asio, but t
 
 To allow usage of SObjectizer in such specific conditions we implemented such thing as env_infrastructure. In C++ the env_infrastructure is [an interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/so_5/environment_infrastructure.hpp#L60-L236) with some methods. An object that implements that interface is created at the start of a SOEnv, and then SOEnv uses that object performing its work.
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo_and_env_infr.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo_and_env_infr.jpg)
 
 There are several different implementations of env_infrastructure in SObjectizer: ordinary multithreaded one; single threaded that is not thread-safe; single threaded that is thread-safe. Plus there are a couple of env_infrastructure implementations in [so5extra](https://github.com/stiffstream/so5extra) project: they are based on Asio, [one](https://github.com/stiffstream/so5extra/wiki/so5extra-1.3-Asio-Thread-Safe-Infrastructure) thread-safe, but the [second](https://github.com/stiffstream/so5extra/wiki/so5extra-1.3-Asio-Not-Thread-Safe-Infrastructure) not.
 
@@ -105,7 +105,7 @@ Let's assume that we have to write an application that acquires some information
 
 We can create a separate one_thread dispatcher to work with every attached device. In that case, all operations with the device will be performed on a separate thread and blocking of that thread won't have an influence on other threads. Another one_thread dispatcher can be created for working with a DB. And thread_pool dispatcher can be used for all other tasks:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_dispatchers_example.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_dispatchers_example.jpg)
 
 It means that if a developer chooses SObjectizer as a tool then it is one of the major tasks of the developer to create a required set of dispatchers and bind agents to those dispatchers.
 
@@ -121,7 +121,7 @@ This scheme had some benefits but all of them was ruled out by a huge drawback: 
 
 There is very simple logic: if a dispatcher decided where and when an agent handles its messages then let the dispatcher owns the message queue. So now we have the following picture:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_agent_queue_disp.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_agent_queue_disp.jpg)
 
 An event_queue is a binding point between an agent and a dispatcher. An event_queue is an object with [a specific interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/so_5/event_queue.hpp#L26-L41), that object pushes an agent's message to the dispatcher's demands queue. 
 
@@ -175,7 +175,7 @@ Maybe the most important part of the registration of a coop is binding of agents
 
 After a successful registration of a coop we'll have the following picture:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_registered_coop1.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_registered_coop1.jpg)
 
 ## disp_binders
 
@@ -198,7 +198,7 @@ env.introduce_coop([&](so_5::coop_t & coop) {
 ```
 An important nuance: coop owns disp_binders and knows which disp_binders are used by which agents. So the real picture of a registered coop will look like that:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_registered_coop2.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_registered_coop2.jpg)
 
 # Message Boxes
 
@@ -222,7 +222,7 @@ Initially, there were only MPMC mboxes, because M:N mode is enough for solving m
 
 MPMC-mbox delivers a message to all subscribed agents. How many those agents (just one, several thousand or no one) is just a detail of work. MPMC-mbox holds a map of message types and lists of subscribers. A working scheme of MPMC-mbox can be expressed this way:
 
-![MPMC-mbox Scheme](so-5.8-docs/tutorials/img/underhood_mpmc_mbox.png)
+![MPMC-mbox Scheme](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_post_5_8.jpg)
 
 Here Msg1, Msg2, ..., MsgN are the types of messages on that agents are subscribed.
 
@@ -230,7 +230,7 @@ Here Msg1, Msg2, ..., MsgN are the types of messages on that agents are subscrib
 
 MPSC-mbox is much simpler than MPMC-mbox, and because of that, it works more efficient. Only a reference to the target agent is in MPSC-mbox:
 
-![MPSC-mbox Scheme](so-5.8-docs/tutorials/img/underhood_mpsc_mbox.png)
+![MPSC-mbox Scheme](so-5.8-docs/tutorials/img/underhood_mpsc_mbox.jpg)
 
 ## The message delivery mechanism in a few words
 

@@ -34,13 +34,13 @@ Every agent is working on some execution context, but the user has no need to ma
 
 SObjectizer Environment (SOEnv for short) is a container which comprises all the stuff:
 
-![Single SOEnv](so-5.8-docs/tutorials/img/underhood_single_soenv.png)
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_single_soenv.jpg)
 
 SObjectizer Environment is represented to the user as an interface `so_5::environment_t`.
 
 It is possible to create several instances of SObjectizer Environment inside one application, although the need for it arises very rarely:
 
-![Multiple SOEnv](so-5.8-docs/tutorials/img/underhood_several_soenv.png)
+![Multiple SOEnv](so-5.8-docs/tutorials/img/underhood_several_soenv.jpg)
 
 In such a case, they will be totally independent instances of the environment, which means that agents in one instance will work independently from agents in the other.
 
@@ -355,7 +355,7 @@ MPMC mboxes are good when 1-to-many or many-to-many agent interaction is require
 
 Because of that, there are multi-producer/single-consumer (MPSC) mboxes with direct and efficient support for 1-to-1 agents interaction.
 
-![MPSC mbox scheme](so-5.8-docs/tutorials/img/underhood_mpsc_mbox.png)
+![MPSC mbox scheme](so-5.8-docs/tutorials/img/underhood_mpsc_mbox.jpg)
 
 These mboxes are automatically created by SObjectizer for every agent. When a constructor of `agent_t` finishes its work there is an MPSC mbox for the agent. That mbox can be accessed via `agent_t::so_direct_mbox()` method. That mbox belongs to the agent for which mbox is created. That agent is the owner of the MPSC mbox.
 
