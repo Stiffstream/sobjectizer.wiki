@@ -1,10 +1,12 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [The problem and the proposed solution](#the-problem-and-the-proposed-solution)
       * [The standard single_sink_binding_t and multi_sink_binding_t classes](#the-standard-single_sink_binding_t-and-multi_sink_binding_t-classes)
          * [The lifetime of single_sink_binding_t and multi_sink_binding_t objects](#the-lifetime-of-single_sink_binding_t-and-multi_sink_binding_t-objects)
    * [message_sinks and delivery filters](#message_sinks-and-delivery-filters)
+   * [Another possible application](#another-possible-application)
    * [Some technical details](#some-technical-details)
       * [abstract_message_sink_t](#abstract_message_sink_t)
          * [Importance of redirection_deep value](#importance-of-redirection_deep-value)
@@ -321,6 +323,16 @@ binding.bind<msg_demo>(src, so_5::wrap_to_msink(dest),
       return msg.value_ > 0 && msg.value_ < 127;
    });
 ```
+
+# Another possible application
+
+Redirecting a message from one mbox to another is just one application of the new message_sink abstraction. We believe there may be other applications for it.
+
+For example, let suppose that there is already existing code that uses a custom event-driven framework with own event-processing facilities (such as thread pools, message queues, event handlers, and so on), and it's necessary to create a bridge that receives SObjectizer's messages and transforms them into framework-related events. Such a bridge can be implemented as a message_sink. In this case this custom sink can be subscribed to a mbox using `so_5::single_sink_binding_t` (or `so_5::multi_sink_binding_t`). The SObjectizer part of the application will send messages to the usual mboxes the usual way, and these messages will be automatically converted and transparently passed to the non-SObjectizer part because of this custom sink.
+
+The message_sink abstraction opens up new forms of message distribution. Thus, message_sinks make it possible to deliver messages to non-agents, but to other forms of message processors that a user may need.
+
+However, implementing such new forms may require a deep understanding of the message_sinks' role in SObjectizer. And if you need more information on this topic feel free to contact the SObjectizer developers or open an issue with your questions.
 
 # Some technical details
 
