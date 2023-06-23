@@ -41,6 +41,7 @@ In-Depth serie:
 * [Custom Worker Threads](SO-5.8-InDepth-Custom-Worker-Threads)
 * [Custom Direct Mbox](SO-5.8-InDepth-Custom-Direct-Mbox)
 * [Message Sinks](SO-5.8-InDepth-Message-Sinks)
+* [Unique Subscribers Mbox](SO-5.8-InDepth-Unique-Subscribers-Mbox)
 
 Experimental feature(s):
 
