@@ -1,12 +1,14 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
       * [What Is A Dispatcher?](#what-is-a-dispatcher)
       * [Why Do We Need Dispatchers?](#why-do-we-need-dispatchers)
       * [A Dispatcher Instance](#a-dispatcher-instance)
       * [Dispatcher Binder](#dispatcher-binder)
       * [Event Handler Thread Safety](#event-handler-thread-safety)
+      * [evt_start And evt_finish Events. Exception Safety For evt_finish](#evt_start-and-evt_finish-events-exception-safety-for-evt_finish)
    * [An Overview Of Existing Dispatchers](#an-overview-of-existing-dispatchers)
       * [one_thread Dispatcher](#one_thread-dispatcher)
       * [active_obj Dispatcher](#active_obj-dispatcher)
@@ -83,7 +85,7 @@ Or we can get ready-to-use tools for management of working threads and inter-thr
 
 And because different users require different thread management policies there are different dispatchers in SObjectizer. Because of that, there is a possibility to create any number of dispatchers in an application. All of that should allow to user to solve its domain-specific task by a most appropriate way.
 
-But it doesn't mean that a user must take care of a dispatcher for every agent. A user can take care if he wants. But if not there are such things as default dispatcher and coop's main dispatcher binder which significantly simplify working with SObjectizer.
+But it doesn't mean that a user must take care of a dispatcher for every agent. A user can take care of it if he/she wants to. But if not, there are such things as default dispatcher and coop's main dispatcher binder which significantly simplify working with SObjectizer.
 
 Every SObjectizer Environment has the default dispatcher. It is created and started automatically.
 
@@ -185,7 +187,24 @@ Most of standard SObjectizer's dispatchers will ignore that mark and will treat 
 
 When an agent is bound to adv_thread_pool dispatcher and event handler H is marked as thread-safe then the dispatcher can schedule calls of H for different events on several worker threads at the same time. Moreover, if an agent has thread-safe event handler H and not thread safe event handler G then adv_thread_pool will guarantee that all event handlers H will finish their work before a single event handler G will be invoked.
 
-At v.5.7.0 there is only one dispatcher which can distinguish between not thread safe and thread-safe event handlers. But more dispatchers with such abilities can be introduced in the future versions of SObjectizer.
+At v.5.8.0 there is only one dispatcher which can distinguish between not thread safe and thread-safe event handlers. But more dispatchers with such abilities can be introduced in the future versions of SObjectizer.
+
+## evt_start And evt_finish Events. Exception Safety For evt_finish
+
+There are two special events that SObjectizer sends to each agent:
+
+* *evt_start*. This event is sent when agent is registered inside SObjectizer Environment and has to start its work. The `so_5::agent_t::so_evt_start` is called for an agent as the result of evt_start event;
+* *evt_finish*. This event is sent when agent is being deregistered from the SObjectizer and it's the last event the agent processes inside the SObjectizer Environment. The `so_5::agent_t::so_evt_finish` is called for an agent as the result of evt_finish event.
+
+Both of these events are critically important. But there are some peculiarities related to the evt_finish event: if this event can't be stored into agent's event_queue then the agent (and agent's coop) can't be deregistered.
+
+The main reason why evt_finish can't be scheduled for agent (stored in agent's event queue) is `std::bad_alloc` exception when there is not enough dynamic memory. All standard dispatchers in SObjectizer use dynamic memory allocation in event queues, so potentially `std::bad_alloc` can be thrown during evt_finish scheduling.
+
+If `std::bad_alloc` (or another exception) occurs during evt_finish scheduling, the normal work of SObjectizer can't continue. That is why the scheduling of evt_finish is done inside `noexcept` methods in SObjectizer (for example, the `so_5::event_queue_t::push_evt_finish()` method is `noexcept`). However, most of the standard SObjectizer's dispatchers allocate memory in `push_evt_finish` and don't handle `std::bad_alloc`. If the exception is thrown in `push_evt_finish` the whole application will be terminated.
+
+For many SObjectizer use cases, this isn't a problem. But if a user wants to use SObjectizer in scenarios where the recovery from `std::bad_alloc` is strictly necessary, then only two dispatchers can be used safely: *nef_one_thread* and *nef_thread_pool*. These two dispatchers also use dynamic memory allocation for memory queues, but they preallocate a block of memory to hold evt_finish for each agent bound to these dispatchers. This block is automatically used when evt_finish is being sent to an agent, so `std::bad_alloc` is impossible for scheduling evt_finish.
+
+**NOTE.** *nef_* part in the dispatchers names means *noexcept for evt_finish*.
 
 # An Overview Of Existing Dispatchers
 
