@@ -11,6 +11,7 @@ Table of Contents
       * [Multi-producer/multi-consumer mboxes](#multi-producermulti-consumer-mboxes)
       * [Multi-producer/single-consumer mboxes](#multi-producersingle-consumer-mboxes)
       * [Selection between MPMC and MPSC mboxes](#selection-between-mpmc-and-mpsc-mboxes)
+      * [Standard and non-standard named mboxes](#standard-and-non-standard-named-mboxes)
    * [Cooperations](#cooperations)
    * [Agents](#agents)
       * [Agent's priority](#agents-priority)
@@ -215,7 +216,20 @@ There are two different types of mboxes in SObjectizer, each of them is implemen
 
 Interface `abstract_message_box_t` is an abstract class. So it is impossible to store objects of `abstract_message_box_t` inside an agent or pass `abstract_message_box_t` as an argument to a function/method or to a message. Only references/pointers to `abstract_message_box_t` can be used. There is a special type `so_5::mbox_t` which is an analog of smart pointer/reference to the `abstract_message_box_t`. Objects of mbox_t are the only way to deal with mboxes in SObjectizer.
 
-All mboxes are controlled by SObjectizer Environment. The interface `environment_t` contains methods for creating mboxes. A user holds references to mboxes by `so_5::mbox_t` objects. Every mbox will be automatically destroyed right after the moment when all references to it are gone.
+All mboxes are created by SObjectizer Environment. The interface `environment_t` contains methods for creating mboxes. A user holds references to mboxes by `so_5::mbox_t` objects. Every mbox will be automatically destroyed right after the moment when all references to it are gone.
+
+Family of `so_5::send()` free functions is used for sending messages/signals to mboxes:
+
+```cpp
+// Sending message.
+so_5::send< msg_ping >( mbox,
+  // All the following arguments will be forwarded
+  // to the msg_ping's constructor.
+  ... );
+
+// Sending signal.
+so_5::send< msg_pong >( mbox );
+```
 
 ## Multi-producer/multi-consumer mboxes
 
@@ -333,19 +347,6 @@ coop->make_agent< a_ponger_t >();
 
 There could be more sophisticated cases when agents are created, destroyed and created again, and in this case, the named mboxes could be useful. However, this is out of the scope of this introduction to SObjectizer's basics.
 
-Family of `so_5::send()` free functions is used for sending messages/signals to mboxes:
-
-```cpp
-// Sending message.
-so_5::send< msg_ping >( mbox,
-  // All the following arguments will be forwarded
-  // to the msg_ping's constructor.
-  ... );
-
-// Sending signal.
-so_5::send< msg_pong >( mbox );
-```
-
 ## Multi-producer/single-consumer mboxes
 
 MPMC mboxes are good when 1-to-many or many-to-many agent interaction is required. But they are not good for 1-to-1 interaction for two reasons:
@@ -432,6 +433,48 @@ Let's consider an agent which reads one socket, transform data and writes it to 
 MPSC mboxes must be used when an agent is a receiver of some agent-specific information and/or agent-specific commands. For example, the message about the need to reconfigure agent is agent-specific and it is better to send it to the agent’s MPSC mbox than to a common MPMC mbox, which is shared between several agents.
 
 **A historical note.** Until v.5.7.1 there was a possibility to send a message to MPSC mbox even if the owner of the MPSC mbox wasn't subscribed to that message type. The message was stored in agent's queue, extracted from the queued, and checked for a subscription later. That allowed to do some tricks impossible to MPMC mboxes: an agent can send a message of some type 'M' to itself, then make a subscription to message of type 'M', and then receive and handle the message sent before the subscription. In v.5.7.1 the behavior was changed and the presence of a subscription to message is checked during the sending of a message to MPSC mbox. So since v.5.7.1 MPSC and MPMC mboxes have the same behavior there.
+
+## Standard and non-standard named mboxes
+
+The `create_mbox(name)` method shown above creates a standard MPMC mbox. Such a mbox can have some critical limitations. For example, the standard MPMC can't be used for delivering mutable messages. So if you want to have a named mbox with special features then you can't use the ordinary `create_mbox(name)` method of `so_5::environment_t`.
+
+Since v.5.8.0 there is another method of `so_5::environment_t` class that allows creation of a named mbox of user-specific type: `introduce_named_mbox()`:
+
+```cpp
+class first_participant final : public so_5::agent_t {
+  const so_5::mbox_t broadcast_mbox_;
+  ...
+public:
+  first_participant(context_t ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , broadcast_mbox_{so_environment().introduce_named_mbox(
+        so_5::mbox_namespace_name_t{"demo"},
+        "message-board",
+        [this]() { return so_5::make_unique_subscribers_mbox(so_environment()); } )
+      }
+  {}
+  ...
+};
+ 
+class second_participant final : public so_5::agent_t {
+  const so_5::mbox_t broadcast_mbox_;
+  ...
+public:
+  second_participant(context_t ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , broadcast_mbox_{so_environment().introduce_named_mbox(
+        so_5::mbox_namespace_name_t{"demo"},
+        "message-board",
+        [this]() { return so_5::make_unique_subscribers_mbox(so_environment()); } )
+      }
+  {}
+  ...
+};
+```
+
+Such non-standard named mboxes live in separate namespaces. The name of a namespace has to be passed to `introduce_named_mbox` as the first parameter. Message boxes with the same name but in different namespaces are considered as different mboxes.
+
+Note that `create_mbox(name)` method uses own separate namespace (it may be named as "old global mbox namespace") and it's impossible to place non-standard named mbox created by `introduce_named_mbox` into this "old global mbox namespace". 
 
 # Cooperations
 
