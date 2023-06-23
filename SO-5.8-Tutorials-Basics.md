@@ -225,7 +225,7 @@ Mbox can deliver messages of different types. It means that user can send variou
 
 However, the subscription is made for some specific message type. For example, if an agent A is subscribed to messages of type `msg_ping` from mbox M, and agent B is subscribed to messages of type `msg_pong`, then a user can send `msg_ping` or `msg_pong` messages to M, but A will receive only `msg_ping` and B will receive only msg_pong.
 
-![MPMC mbox scheme](so-5.8-docs/tutorials/img/underhood_mpmc_mbox.jpg)
+![MPMC mbox scheme](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_post_5_8.jpg)
 
 There are two kinds of MPMC mboxes:
 
