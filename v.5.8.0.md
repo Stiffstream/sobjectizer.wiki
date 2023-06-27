@@ -20,11 +20,10 @@ Table of Contents
       * [Refactored chain of coops for final deregistration](#refactored-chain-of-coops-for-final-deregistration)
       * [The so_5::event_queue_t interface has been changed](#the-so_5event_queue_t-interface-has-been-changed)
       * [A couple of new dispatchers: nef_one_thread and nef_thread_pool](#a-couple-of-new-dispatchers-nef_one_thread-and-nef_thread_pool)
+   * [Format of so_5::environment_params_t::default_disp_params() getter changed](#format-of-so_5environment_params_tdefault_disp_params-getter-changed)
    * [Refactoring of SObjectizer's internals](#refactoring-of-sobjectizers-internals)
       * [Format of several swap and operator= have been fixed](#format-of-several-swap-and-operator-have-been-fixed)
       * [Modification of so_5::outliving_reference_t](#modification-of-so_5outliving_reference_t)
-
-Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 # Deprecated stuff removed
 
@@ -218,6 +217,22 @@ Two new dispatchers that provide noexcept-guarantee for evt_finish demand have b
 * nef_thread_pool. It's like the classical thread_pool dispatcher: a thread pool is used and an agent can handle events on different threads from the pool.
 
 Those dispatchers use preallocated memory blocks for evt_finish demands and linked lists from demands queues. It avoids std::bad_alloc during pushing of eve_finish, but at the price of slightly less efficiency. So if you don't care about noexcept-ness of `deregister_coop` and can tolerate `std::terminate` if `std::bad_alloc` is thrown during `deregister_coop` then you can still use the classical dispatchers. But if you have to recover from `std::bad_alloc` and need a safe non-throwing `deregister_coop` (in a complex GUI application, for example), then you can use new nef_-dispatchers.
+
+An instance of nef_one_thread dispatcher can be set as the default dispatcher for the whole SObjectizer Environment (when the default multi-threaded environment infrastructure is used).
+
+# Format of so_5::environment_params_t::default_disp_params() getter changed
+
+The `so_5::environment_params_t::default_disp_params()` getter method now returns a new type: `so_5::environment_params_t::default_disp_params_t`. It's a sum type (in the form of `std::variant`) that contains `so_5::disp::one_thread::disp_params_t` or `so_5::disp::nef_one_thread::disp_params_t`.
+
+Note also that since v.5.8.0 there are two `default_disp_params` setters in `so_5::environment_params_t`:
+
+```cpp
+so_5::environment_params_t &
+default_disp_params( so_5::disp::one_thread::disp_params_t params )
+
+so_5::environment_params_t &
+default_disp_params( so_5::disp::nef_one_thread::disp_params_t params )
+```
 
 # Refactoring of SObjectizer's internals
 

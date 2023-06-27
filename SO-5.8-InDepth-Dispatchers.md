@@ -1,7 +1,6 @@
 Table of Contents
 =================
 
-   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
       * [What Is A Dispatcher?](#what-is-a-dispatcher)
       * [Why Do We Need Dispatchers?](#why-do-we-need-dispatchers)
