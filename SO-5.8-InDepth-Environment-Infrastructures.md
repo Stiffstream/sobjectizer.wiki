@@ -139,7 +139,7 @@ int main() {
 
 Thread safety of this infrastructure type allows even to launch additional dispatchers. It is normal because this infrastructure type has reduced SObjectizer-related overhead, but not reduced SObjectizer features. It means that default dispatcher, timers and final deregistration steps will be performed on the context of a single worker thread, but additional worker threads from additional dispatchers can also be used by application.
 
-**NOTE.** This environment infrastructure ignore parameters for the default dispatcher.
+**NOTE.** This environment infrastructure ignores parameters for the default dispatcher.
 
 ### Selecting of Timer Implementation
 
@@ -194,7 +194,7 @@ It is because there is no a way to initiate some activity from outside of SObjec
 
 Because this infrastructure is not thread-safe there is no sense to use `so_5::wrapped_env_t` or to create additional dispatchers when `simple_not_mtsafe` is used.
 
-**NOTE.** This environment infrastructure ignore parameters for the default dispatcher.
+**NOTE.** This environment infrastructure ignores parameters for the default dispatcher.
 
 ### Selecting of Timer Implementation
 
