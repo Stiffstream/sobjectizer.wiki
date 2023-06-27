@@ -11,9 +11,11 @@ Table of Contents
       * [evt_start And evt_finish Events. Exception Safety For evt_finish](#evt_start-and-evt_finish-events-exception-safety-for-evt_finish)
    * [An Overview Of Existing Dispatchers](#an-overview-of-existing-dispatchers)
       * [one_thread Dispatcher](#one_thread-dispatcher)
+      * [nef_one_thread Dispatcher](#nef_one_thread-dispatcher)
       * [active_obj Dispatcher](#active_obj-dispatcher)
       * [active_group Dispatcher](#active_group-dispatcher)
       * [thread_pool Dispatcher](#thread_pool-dispatcher)
+      * [nef_thread_pool Dispatcher](#nef_thread_pool-dispatcher)
       * [adv_thread_pool Dispatcher](#adv_thread_pool-dispatcher)
       * [prio_one_thread::strictly_ordered Dispatcher](#prio_one_threadstrictly_ordered-dispatcher)
       * [prio_one_thread::quoted_round_robin Dispatcher](#prio_one_threadquoted_round_robin-dispatcher)
@@ -246,6 +248,22 @@ The single worker thread gets the next event from the queue and runs event handl
 
 It is possible to say that one_thread implements cooperative multitasking: if some agent hangs then all other agents bound to that dispatcher will hang too.
 
+## nef_one_thread Dispatcher
+
+The nef_one_thread dispatcher is available since v.5.8.0. It's a very similar to the one_thread dispatcher, but preallocates memory blocks for holding evt_finish events for all agents bound to the nef_one_thread dispatcher. It allows to provide a noexcept guarantee for pushing an evt_finish event to the dispatcher's event queue.
+
+Currently, the one_thread and nef_one_thread dispatcher use different implementations of the dispatcher's event queues, so they have slightly different performance (one_thread is usually a bit more performant).
+
+An instance of nef_one_thread dispacher can be used as the default dispatcher for a SObjectizer Environment (when using the standard multi-threaded environment infrastructure is used). It's necessary to instruct the SObjectizer Environment to create a nef_one_thread dispatcher by setting default dispatcher params using a `so_5::disp::nef_one_thread::disp_params_t` object:
+
+```cpp
+so_5::launch( [](so_5::environment_t & env) {...},
+   [](so_5::environment_params_t & params) {
+      params.default_disp_params(
+         so_5::disp::nef_one_thread::disp_params_t{});
+   });
+```
+
 ## active_obj Dispatcher
 
 active_obj is another very old and simple dispatcher. active_obj dispatcher creates a separate worker thread and separate event queue for every agent bound to that dispatcher. It means that every agent will have its own worker thread and its own event queue.
@@ -430,6 +448,40 @@ void init( so_5::environment_t & env )
          collector->set_performer_mbox( performer->so_direct_mbox() );
 
          c.make_agent< a_generator_t >( collector->so_direct_mbox() );
+      });
+}
+```
+
+## nef_thread_pool Dispatcher
+
+The nef_one_thread dispatcher is available since v.5.8.0. The nef_thread_pool dispatcher is similar to the old thread_pool dispatcher, but has several important differences:
+
+* nef_thread_pool dispatcher peallocates memory blocks for evt_finish events and provides a noexcept guarantee for sending evt_finish to an agent;
+* nef_thread_pool creates a separate event queue for each agent. It means that all agents bound to a nef_thread_pool dispatcher work with individual FIFO.
+
+There is also a *max_demands_at_once* parameter that plays the same role as per thread_pool dispatcher. By default the *max_demands_at_once* is 1, but it can be changed via `bind_params_t`:
+
+```cpp
+void init( so_5::environment_t & env )
+{
+   using namespace so_5::disp::nef_thread_pool;
+
+   auto disp = make_dispatcher( env, 3 );
+   env.introduce_coop(
+      // Create an instance of nef_thread_pool dispatcher with 3 working threads.
+      disp.binder(
+            // Use a custom value for max_demands_at_once.
+            bind_params_t{}.max_demands_at_once( 4 ) ),
+      [&disp]( so_5::coop_t & c ) {
+         // These agents will use max_demands_at_once==4.
+         auto collector = c.make_agent< a_collector_t >();
+         auto performer = c.make_agent< a_performer_t >( collector->so_direct_mbox() );
+         ...
+         // This agent will use max_demands_at_once==2.
+         auto supervisor = c.make_agent_with_binder< a_supervisor_t >(
+            disp.binder( bind_params_t{}.max_demands_at_once( 1 ) ),
+            ... );
+         ...
       });
 }
 ```
