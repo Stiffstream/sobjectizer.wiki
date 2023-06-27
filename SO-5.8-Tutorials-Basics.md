@@ -868,12 +868,12 @@ Every agent should work on some execution context: some worker thread must be as
 
 The dispatchers could be seen as managers for worker threads. SObjectizer's user is free from thread management. All threads are started and stopped by dispatchers under SObjectizer Environment control. All that the user should do is to specify which dispatcher should be used by SObjectizer Environment and bind agents to appropriate dispatchers.
 
-There are several dispatcher types which are available for the user "out of the box." Five of them do not support the agent's priority and ignore priority value during the event schedule:
+There are several dispatcher types which are available for the user "out of the box." Seven of them do not support the agent's priority and ignore priority value during the event schedule:
 
-* the simplest one, which binds every agent to the same worker thread. It is called `one_thread` dispatcher;
+* the simplest one, which binds every agent to the same worker thread. It is called `one_thread` dispatcher. There is also a very similar `nef_one_thread` dispatcher (since v.5.8.0);
 * the dispatcher, which binds an agent to a dedicated worker thread. The agent becomes an active object -- it works on its own thread and doesn't share this thread with the other agents. That dispatcher is called `active_obj` dispatcher;
 * the dispatcher, which binds an agent group to one dedicated working thread. Every agent within the group works on the same working thread, but the other agents work on different threads. That dispatcher is called `active_group` dispatcher;
-* the dispatcher, which uses a pool of working threads and distributes event handlers between them. It is called `thread_pool` dispatcher. This dispatcher doesn't distinguish between *not_thread_safe* and *thread_safe* event handlers and assumes that all event handlers are *not_thread_safe*. It means that agent work only on one working thread and no more than one event at a time;
+* the dispatcher, which uses a pool of working threads and distributes event handlers between them. It is called `thread_pool` dispatcher. This dispatcher doesn't distinguish between *not_thread_safe* and *thread_safe* event handlers and assumes that all event handlers are *not_thread_safe*. It means that agent work only on one working thread and no more than one event at a time. There is also a very similar `nef_thread_pool` dispatcher (since v.5.8.0);
 * the dispatcher, which uses a pool of working threads and distinguish between *not_thread_safe* and *thread_safe* event handlers. It is called `adv_thread_pool` dispatcher. This dispatcher allows running several of *thread_safe* event handlers of one agent on different threads in parallel.
 
 There are also several dispatchers which support agent's priority and do priority-respected event scheduling:
