@@ -93,6 +93,8 @@ so_5::environment_params_t make_env_params(const app_config & cfg) {
 
 Please note that in the case of `default_mt` environment infrastructure all values from `environment_params_t` are used for tuning environment behavior. When single threaded infrastructures are used then some of values from `environment_params_t` can be ignored or superseded by params from an infrastructure factory.
 
+Since v.5.8.0 this environment infrastructure allows to set an instance of nef_one_thread dispatcher as the default dispatcher for the SObjectizer Environment.
+
 ## simple_mtsafe
 
 Simple thread-safe single-threaded environment infrastructure is intended to be used in multi-threaded application where it is necessary to reduce overhead from SObjectizer-related things. For example it can be a simple GUI application in which a single separate thread will be dedicated to all agents and SObjectizer's activities.
@@ -136,6 +138,8 @@ int main() {
 ```
 
 Thread safety of this infrastructure type allows even to launch additional dispatchers. It is normal because this infrastructure type has reduced SObjectizer-related overhead, but not reduced SObjectizer features. It means that default dispatcher, timers and final deregistration steps will be performed on the context of a single worker thread, but additional worker threads from additional dispatchers can also be used by application.
+
+**NOTE.** This environment infrastructure ignore parameters for the default dispatcher.
 
 ### Selecting of Timer Implementation
 
@@ -189,6 +193,8 @@ int main() {
 It is because there is no a way to initiate some activity from outside of SObjectizer environment. 
 
 Because this infrastructure is not thread-safe there is no sense to use `so_5::wrapped_env_t` or to create additional dispatchers when `simple_not_mtsafe` is used.
+
+**NOTE.** This environment infrastructure ignore parameters for the default dispatcher.
 
 ### Selecting of Timer Implementation
 
