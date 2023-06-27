@@ -75,7 +75,7 @@ To allow usage of SObjectizer in such specific conditions we implemented such th
 
 ![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo_and_env_infr.jpg)
 
-There are several different implementations of env_infrastructure in SObjectizer: ordinary multithreaded one; single threaded that is not thread-safe; single threaded that is thread-safe. Plus there are a couple of env_infrastructure implementations in [so5extra](https://github.com/stiffstream/so5extra) project: they are based on Asio, [one](https://github.com/stiffstream/so5extra/wiki/so5extra-1.3-Asio-Thread-Safe-Infrastructure) thread-safe, but the [second](https://github.com/stiffstream/so5extra/wiki/so5extra-1.3-Asio-Not-Thread-Safe-Infrastructure) not.
+There are several different implementations of env_infrastructure in SObjectizer: ordinary multithreaded one; single threaded that is not thread-safe; single threaded that is thread-safe. Plus there are a couple of env_infrastructure implementations in [so5extra](https://github.com/stiffstream/so5extra) project: they are based on Asio, [one](https://github.com/stiffstream/so5extra/wiki/so5extra-1.6-Asio-Thread-Safe-Infrastructure) thread-safe, but the [second](https://github.com/stiffstream/so5extra/wiki/so5extra-1.6-Asio-Not-Thread-Safe-Infrastructure) not.
 
 If a user wants he/she can implement own env_infrastructure, but it is not an easy task. And we, developers of SObjectizer, can't guarantee that your env_infrastructure implementation will be compatible with future releases of SObjectizer. It is because env_infrastructure is integrated with SObjectizer's internals so tight.
 
