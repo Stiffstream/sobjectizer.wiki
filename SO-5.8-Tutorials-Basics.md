@@ -1,7 +1,6 @@
 Table of Contents
 =================
 
-   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
    * [SObjectizer Environment](#sobjectizer-environment)
       * [Starting SObjectizer Environment by launch() function](#starting-sobjectizer-environment-by-launch-function)
@@ -45,7 +44,7 @@ It is possible to create several instances of SObjectizer Environment inside one
 
 In such a case, they will be totally independent instances of the environment, which means that agents in one instance will work independently from agents in the other.
 
-The interface `so_5::environment_t` is an abstract class. The specific `so_environment_t` implementation is created inside the `so_5::launch()` functions family. There are two ways to start SObjectizer Environment -- a call of `so_5::launch()` function or usage of `so_5::wrapped_env_t` class.
+The interface `so_5::environment_t` is an abstract class. The specific `so_5::environment_t` implementation is created inside the `so_5::launch()` functions family. There are two ways to start SObjectizer Environment -- a call of `so_5::launch()` function or usage of `so_5::wrapped_env_t` class.
 
 ## Starting SObjectizer Environment by launch() function
 
