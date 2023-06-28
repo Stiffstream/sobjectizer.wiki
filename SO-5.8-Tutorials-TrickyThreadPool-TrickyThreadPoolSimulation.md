@@ -223,25 +223,41 @@ void launch_work_threads(
 
 ## The implementation of event_queue_t interface
 
-To implement `event_queue_t` interface we have to define just one method: `push()`. In our tricky dispatcher this method looks the following way:
+To implement `event_queue_t` interface we have to define three methods (since v.5.8.0, previous versions require just one): `push()`, `push_evt_start`, and `push_evt_finish`. In our tricky dispatcher these methods look the following way:
 ```cpp
-void push(so_5::execution_demand_t demand) override {
-   if(init_device_type == demand.m_msg_type ||
-         reinit_device_type == demand.m_msg_type) {
-      // That demand should go to a separate queue.
-      so_5::send<so_5::execution_demand_t>(init_reinit_ch_, std::move(demand));
+   // Implementation of the methods inherited from event_queue.
+   void push(so_5::execution_demand_t demand) override {
+      if(init_device_type == demand.m_msg_type ||
+            reinit_device_type == demand.m_msg_type) {
+         // That demand should go to a separate queue.
+         so_5::send<so_5::execution_demand_t>(init_reinit_ch_, std::move(demand));
+      }
+      else {
+         // That demand should go to the common queue.
+         so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
+      }
    }
-   else {
-      // That demand should go to the common queue.
+
+   void push_evt_start(so_5::execution_demand_t demand) override {
+      // There is no need to check the type of the demand.
       so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
    }
-}
-```
-Its logic is very simple: if the message to be stored has type `init_device_t` or `reinit_device_t` then it's going to `init_reinit_ch_` channel. Otherwise, it's going to `other_demands_ch_`.
 
-There are two things related to SObjectizer's specifics. The first one is the usage of `execution_demand_t` as the argument of `push()` method. Dispatchers in SObjectizer hold not raw messages in their queues, but instances of `execution_demand_t`. Every *execution demand* contains a reference to the source message and some additional information like the type of the source message. The type of message is checked in our implementation of `push()` method.
+   // NOTE: don't care about exception, if the demand can't be stored
+   // into the queue the application has to be aborted anyway.
+   void push_evt_finish(so_5::execution_demand_t demand) noexcept override {
+      // There is no need to check the type of the demand.
+      so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
+   }
+```
+
+The logic of the `push` method is very simple: if the message to be stored has type `init_device_t` or `reinit_device_t` then it's going to `init_reinit_ch_` channel. Otherwise, it's going to `other_demands_ch_`.
+
+There are two things related to SObjectizer's specifics. The first one is the usage of `execution_demand_t` as the argument of `push()` methods. Dispatchers in SObjectizer hold not raw messages in their queues, but instances of `execution_demand_t`. Every *execution demand* contains a reference to the source message and some additional information like the type of the source message. The type of message is checked in our implementation of `push()` method.
 
 The second thing is the representation of the type of message as `std::type_index`. SObjectizer uses RTTI for type dectection of message type and the corresponding value of `std::type_index` is stored in `execution_demand_t`. This is why there are static members `init_device_type` and `reinit_device_type` in the `tricky_dispatcher_t` class: they allow to check the type of message to be stored.
+
+**NOTE.** SObjectizer can't recover if `push_evt_finish` method throws, that is why it's declared as `noexcept`. But noexcept guarantee can't be provided in such an implementation, because `so_5::send` can throw. We don't care about the consequences, it's better to terminate the whole application if `so_5::send` throws in `push_evt_finish`.
 
 ## The implementation of disp_binder_t interface
 
