@@ -1,5 +1,24 @@
 In this document, we'll try to look under the SObjectizer's hood and see from which parts SObjectizer consists and how it works.
 
+Table of Contents
+=================
+
+   * [SObjectizer Environment](#sobjectizer-environment)
+      * [What are the SObjectizer Environment responsibilities?](#what-are-the-sobjectizer-environment-responsibilities)
+      * [Environment Infrastructure](#environment-infrastructure)
+   * [Agents, coops, dispatchers, and disp_binders. And also event_queues](#agents-coops-dispatchers-and-disp_binders-and-also-event_queues)
+      * [Dispatchers and event_queues](#dispatchers-and-event_queues)
+      * [event_queue](#event_queue)
+      * [Agents, coops, and disp_binders](#agents-coops-and-disp_binders)
+      * [disp_binders](#disp_binders)
+   * [Message Boxes](#message-boxes)
+      * [The standard types of mboxes](#the-standard-types-of-mboxes)
+         * [Multi-Producer/Multi-Consumer Mboxes](#multi-producermulti-consumer-mboxes)
+         * [Multi-Producer/Single-Consumer Mboxes](#multi-producersingle-consumer-mboxes)
+      * [The message delivery mechanism in a few words](#the-message-delivery-mechanism-in-a-few-words)
+
+Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+
 # SObjectizer Environment
 
 We'll start from that thing as SObjectizer Environment (or SOEnv for short). SOEnv is a container inside that all SObjectizer-related entities are created and are working: agents, coops, dispatchers, message boxes, timers, and so on. Like on that picture:
