@@ -99,7 +99,7 @@ However, there is the main question: where the method of agent-receiver is calle
 
 A dispatcher is a thing that provides a working context for agents. Roughly speaking a dispatcher owns one or more worker threads on those calls of agent's methods are performed.
 
-[There are eight ready to use dispatcher types in SObjectizer](https://github.com/stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Dispatchers): from very simple ones (like one_thread or thread_pool) to much more sophisticated (like adv_thread_pool or prio_dedicated_threads::one_per_prio). A developer can create as many dispatchers as he/she wants.
+[There are ten ready to use dispatcher types in SObjectizer](https://github.com/stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Dispatchers): from very simple ones (like one_thread or thread_pool) to much more sophisticated (like adv_thread_pool or prio_dedicated_threads::one_per_prio). A developer can create as many dispatchers as he/she wants.
 
 Let's assume that we have to write an application that acquires some information from attached devices, handles that information somehow, stores it into a DB, broadcasts that information to the outside world via some MQ-broker. And the interaction with attached devices will be synchronous, data processing can be rather complex and multilevel.
 
