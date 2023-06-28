@@ -212,6 +212,8 @@ Because messages are sent to mboxes but not directly to receivers, we have to ad
 
 ![Message Delivery Seq-Diagram](so-5.8-docs/tutorials/img/underhood_msg_delivery_seq1.png)
 
+**NOTE.** Since v.5.8.0 there also are message_sinks, but they are explained in a [separate section](https://github.com/stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Message-Sinks), so we won't talk about them here.
+
 ## The standard types of mboxes
 
 There are two types of mboxes in SObjectizer. The first one is multi-producer/multi-consumer (MPMC). This type is used in M:N interaction mode. The second type is multi-producer/single-consumer (MPSC). This type was added later and intended to be used for efficient interaction in M:1 mode.
@@ -224,7 +226,7 @@ MPMC-mbox delivers a message to all subscribed agents. How many those agents (ju
 
 ![MPMC-mbox since v.5.8.0](so-5.8-docs/tutorials/img/underhood_mpmc_mbox_post_5_8.jpg)
 
-Here Msg1, Msg2, ..., MsgN are the types of messages on that agents are subscribed.
+Here Msg1, Msg2, ..., MsgN are the types of messages on that agents (message_sinks to be more precise) are subscribed.
 
 ### Multi-Producer/Single-Consumer Mboxes
 
@@ -234,7 +236,7 @@ MPSC-mbox is much simpler than MPMC-mbox, and because of that, it works more eff
 
 ## The message delivery mechanism in a few words
 
-If we will try to tell about message delivery in SObjectizer we end up with the following picture:
+If we will try to talk about message delivery in SObjectizer, we end up with the following picture (message_sinks as a bridge between a mbox and an agent are discarded for simplicity):
 
 ![Message Delivery Scheme](so-5.8-docs/tutorials/img/underhood_msg_delivery_seq2.png)
 
