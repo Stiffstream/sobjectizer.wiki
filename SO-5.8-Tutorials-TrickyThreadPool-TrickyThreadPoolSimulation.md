@@ -326,7 +326,7 @@ The only action we have to perform is a call to `agent_t::so_bind_to_dispatcher(
 
 # Instead of the conclusion
 
-The standard dispatchers in SObjectizer-5.6 much more complex than the implementation discussed above. So the good implementation of a universal dispatcher is not so easy task. But in some cases, where the standard SObjectizer's dispatchers are not appropriate, a user can implement own dispatcher and this could be a quite doable thing.
+The standard dispatchers in SObjectizer-5.8 much more complex than the implementation discussed above. So the good implementation of a universal dispatcher is not so easy task. But in some cases, where the standard SObjectizer's dispatchers are not appropriate, a user can implement own dispatcher and this could be a quite doable thing.
 
 It's worth to say that our `tricky_dispatcher_t` is so simple because of the fact that all events of `a_device_manager_t` are thread-safe. So we can run them on any worker thread regardless of any other events are already in the processing. But if there would be at least one non-thread-safe event handler in `a_device_manager_t` our simple implementation will be incorrect.
 
