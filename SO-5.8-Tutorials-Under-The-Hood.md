@@ -196,7 +196,7 @@ env.introduce_coop([&](so_5::coop_t & coop) {
   ...
 });
 ```
-An important nuance: coop owns disp_binders and knows which disp_binders are used by which agents. So the real picture of a registered coop will look like that:
+An important nuance: coop owns agents, and agent own disp_binders, therefore each agent knows what disp_binder was used. So the real picture of a registered coop will look like that:
 
 ![Single SOEnv](so-5.8-docs/tutorials/img/underhood_registered_coop2.jpg)
 
