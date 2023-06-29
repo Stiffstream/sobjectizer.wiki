@@ -6,6 +6,7 @@ Table of Contents
    * [What Exceptions Are Used By SObjectizer?](#what-exceptions-are-used-by-sobjectizer)
    * [Exceptions From Agents](#exceptions-from-agents)
       * [exception_reaction and exceptions from thread_safe event handlers](#exception_reaction-and-exceptions-from-thread_safe-event-handlers)
+      * [Exceptions not derived from std::exception](#exceptions-not-derived-from-stdexception)
    * [Coop Dereg Reason](#coop-dereg-reason)
    * [Custom Exception Logger](#custom-exception-logger)
    * [When and why SObjectizer calls std::abort()?](#when-and-why-sobjectizer-calls-stdabort)
@@ -84,7 +85,7 @@ So the best way is to catch and handle all exception inside an agent’s event-h
 
 But what if an exception is going out anyway?
 
-When SObjectizer detects an exception of type `std::exception` (or derived from it) the following actions are performed:
+When SObjectizer detects an exception the following actions are performed:
 
 * the exception caught is logged by a special exception logger (more about it below);
 * virtual method `so_exception_reaction()` is called for the agent who threw the exception;
@@ -169,6 +170,14 @@ There is adv_thread_pool dispatcher that handles thread_safe event handlers. Suc
 It's because other kinds of exception_reaction require changing of agent state. That changing can't be performed during the execution of thread_safe event handler.
 
 SObjectizer will abort the whole application if thread_safe event handler throws and exception_reaction is neither `so_5::ignore_exception` or `so_5::abort_on_exception`.
+
+## Exceptions not derived from std::exception
+
+If an exception thrown by an event handler is of a type derived from `std::exception`, a reference to exception caught is passed to the exception logger.
+
+If an exception of any other type is caught then SObjectizer creates a temporary instance of `so_5::exception_t` and passes a reference to this temporary instance to the exception logger. After the completion of the exception logger this temporary instance will be destroyed.
+
+**NOTE.** Throwing an exception of a type unrelated to `std::exception` is considered as a bad practice, please don't do that.
 
 # Coop Dereg Reason
 
