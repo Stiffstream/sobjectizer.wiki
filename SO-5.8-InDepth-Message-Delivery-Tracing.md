@@ -361,7 +361,7 @@ so_5::launch([](so_5::environment_t & env) {...},
 
 ### Examples of Own Filters
 
-SObjectizer-5.8 contains two examples: [selective_msg_tracing](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/sample/so_5/selective_msg_tracing/main.cpp) and [nohandler_msg_tracing](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/sample/so_5/nohandler_msg_tracing/main.cpp) which show the usage of msg_tracing-filters.
+SObjectizer-5.8 contains two examples: [selective_msg_tracing](https://github.com/Stiffstream/sobjectizer/blob/v.5.8.0/dev/sample/so_5/selective_msg_tracing/main.cpp) and [nohandler_msg_tracing](https://github.com/Stiffstream/sobjectizer/blob/v.5.8.0/dev/sample/so_5/nohandler_msg_tracing/main.cpp) which show the usage of msg_tracing-filters.
 
 ### A Few Words About trace_data_t
 

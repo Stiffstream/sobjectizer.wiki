@@ -90,7 +90,7 @@ As an example: a small application that sleeps most of the time. It awakens peri
 
 Another example: a small application that works with the network via Asio, but the application logic is expressed via SObjectizer agents. We wanted to share the working context between Asio and SObjectizer. We also wanted to avoid the duplication of features: if Asio supports timers then there is no need to run another timer thread inside SObjectizer. It is better to teach SObjectizer to use Asio timers for serving delayed and periodic messages.
 
-To allow usage of SObjectizer in such specific conditions we implemented such thing as env_infrastructure. In C++ the env_infrastructure is [an interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/so_5/environment_infrastructure.hpp#L60-L236) with some methods. An object that implements that interface is created at the start of a SOEnv, and then SOEnv uses that object performing its work.
+To allow usage of SObjectizer in such specific conditions we implemented such thing as env_infrastructure. In C++ the env_infrastructure is [an interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.8.0/dev/so_5/environment_infrastructure.hpp#L57-L237) with some methods. An object that implements that interface is created at the start of a SOEnv, and then SOEnv uses that object performing its work.
 
 ![Single SOEnv](so-5.8-docs/tutorials/img/underhood_soenv_with_repo_and_env_infr.jpg)
 
@@ -142,7 +142,7 @@ There is very simple logic: if a dispatcher decided where and when an agent hand
 
 ![Single SOEnv](so-5.8-docs/tutorials/img/underhood_agent_queue_disp.jpg)
 
-An event_queue is a binding point between an agent and a dispatcher. An event_queue is an object with [a specific interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/so_5/event_queue.hpp#L26-L41), that object pushes an agent's message to the dispatcher's demands queue. 
+An event_queue is a binding point between an agent and a dispatcher. An event_queue is an object with [a specific interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.8.0/dev/so_5/event_queue.hpp#L26-L84), that object pushes an agent's message to the dispatcher's demands queue. 
 
 A dispatcher owns an event_queue object. A dispatcher determines the implementation of an event_queue, how much event_queue objects will be created, will an event_queue object be unique for every agent or several agents will work with the same event_queue objects, and so on.
 
@@ -202,7 +202,7 @@ After a successful registration of a coop we'll have the following picture:
 
 Special objects called disp_binders play an important role here. They serve the task of binding agents to dispatchers during the registration of a coop. And also the task of unbinding during the deregistration procedure.
 
-There is [a special interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.7.0/dev/so_5/disp_binder.hpp#L30-L87) in SObjectizer. It should be implemented by every disp_binder. A specific implementation of disp_binder depends on dispatcher type. Every dispatcher implements own disp_binder.
+There is [a special interface](https://github.com/Stiffstream/sobjectizer/blob/v.5.8.0/dev/so_5/disp_binder.hpp#L39-L96) in SObjectizer. It should be implemented by every disp_binder. A specific implementation of disp_binder depends on dispatcher type. Every dispatcher implements own disp_binder.
 
 To bind an agent to a dispatcher a developer has to create a disp_binder and specify that binder during the addition of an agent to the coop. In principle the code of filling a coop should look like:
 
