@@ -1,5 +1,3 @@
-**NOTE: THE PAGE IS STILL UNDER CONSTRUCTION**
-
 This page describes changes and new features of v.5.8.0.
 
 Table of Contents
