@@ -8,6 +8,11 @@ Table of Contents
       * [Autoshutdown Mode](#autoshutdown-mode)
       * [Call to so_5::environment_t::stop() method](#call-to-so_5environment_tstop-method)
       * [Call to so_5::wrapped_env_t::stop methods](#call-to-so_5wrapped_env_tstop-methods)
+   * [How To Run SObjectizer's Environment In Single-Threaded Mode?](#how-to-run-sobjectizers-environment-in-single-threaded-mode)
+   * [How To Make A New Cooperation?](#how-to-make-a-new-cooperation)
+      * [Usage Of so_5::environment_t::introduce_coop() Helper Function](#usage-of-so_5environment_tintroduce_coop-helper-function)
+      * [Manual Construction And Registration Of A Coop](#manual-construction-and-registration-of-a-coop)
+      * [so_5::environment_t::register_agent_as_coop Method](#so_5environment_tregister_agent_as_coop-method)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -171,3 +176,83 @@ int main() {
 ```
 
 *NOTE.*  `wrapped_env_t::stop_then_join()` is automatically called in `wrapped_env_t`'s destructor.
+
+# How To Run SObjectizer's Environment In Single-Threaded Mode?
+
+It is possible to run SObjectizer in single-threaded mode by specifying an appropriate *Environment Infrastructure* factory:
+
+```cpp
+int main() {
+    so_5::launch(
+        [](so_5::environment_t & env) {...}, // Initial actions.
+        [](so_5::environment_params_t & params) {
+            params.infrastructure_factory(
+                so_5::env_infrastructures::simple_mtsafe::factory());
+        });
+    ...
+}
+```
+
+See [Environment Infrastructure](SO-5.8-InDepth-Environment-Infrastructures.md) for more information on this topic.
+
+# How To Make A New Cooperation?
+
+## Usage Of so_5::environment_t::introduce_coop() Helper Function
+
+The easiest way of creation of new coop is usage of `so_5::environment_t::introduce_coop()` helper function:
+
+```cpp
+// The default dispatcher will be used for binding.
+env.introduce_coop( []( so_5::coop_t & coop ) {
+    coop.make_agent< first_agent >(...);
+    coop.make_agent< second_agent >(...);
+});
+
+// For the case when a dispatcher binder is specified.
+env.introduce_coop(
+    so_5::disp::active_obj::make_dispatcher( env ).binder(),
+    []( so_5::coop_t & coop ) {
+        coop.make_agent< first_agent >(...);
+        coop.make_agent< second_agent >(...);
+    } );
+```
+
+## Manual Construction And Registration Of A Coop
+
+There is an old way of creation and registration of a coop which still can be useful in some cases:
+
+```cpp
+so_5::environmet_t & env = ...;
+{
+    // A binder for the default dispatcher will be used.
+    auto coop = env.make_coop();
+    coop.make_agent<first_agent>(...);
+    coop.make_agent<second_agent>(...);
+    // Registration of the coop.
+    env.register_coop(std::move(coop));
+}
+{
+    // Create with a dispatcher binder to be used by default.
+    auto coop = env.make_coop(
+        so_5::disp::active_obj::make_dispatcher(env).binder());
+    ...
+    env.register_coop(std::move(coop));
+}
+```
+
+## so_5::environment_t::register_agent_as_coop Method
+
+If a coop should contain just one agent then `so_5::environment_t::register_agent_as_coop()` method can be used:
+
+```cpp
+so_5::environment_t & env = ...;
+
+// A binder for the default dispatcher will be used.
+env.register_agent_as_coop(
+    env.make_agent<my_agent>(...));
+
+// A binder for a new private dispatcher will be used.
+env.register_agent_as_coop(
+    env.make_agent<my_agent>(...),
+    so_5::disp::active_obj::make_dispatcher(env).binder());
+```
