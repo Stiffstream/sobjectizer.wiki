@@ -16,6 +16,9 @@ Table of Contents
    * [How To Make A New Child Cooperation?](#how-to-make-a-new-child-cooperation)
       * [Usage of so_5::introduce_child_coop() Helper Function](#usage-of-so_5introduce_child_coop-helper-function)
       * [Passing Parent Coop Handle To make_coop](#passing-parent-coop-handle-to-make_coop)
+   * [How To Deregister A Cooperation?](#how-to-deregister-a-cooperation)
+      * [Calling so_5::agent_t::so_deregister_agent_coop() or so_5::agent_t::so_deregister_agent_coop_normally() Methods](#calling-so_5agent_tso_deregister_agent_coop-or-so_5agent_tso_deregister_agent_coop_normally-methods)
+      * [Calling so_5::environment_t::deregister_coop() Method](#calling-so_5environment_tderegister_coop-method)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -308,6 +311,57 @@ class owner : public so_5::agent_t {
         auto child = so_environment().make_coop(so_coop()); // owner's coop as the parent.
         child->make_agent<worker>();
         so_environment().register_coop(std::move(child));
+    }
+};
+```
+
+# How To Deregister A Cooperation?
+
+## Calling so_5::agent_t::so_deregister_agent_coop() or so_5::agent_t::so_deregister_agent_coop_normally() Methods
+
+An agent can deregister the coop it belongs by calling `so_5::agent_t::so_deregister_agent_coop()` or `so_5::agent_t::so_deregister_agent_coop_normally()`.  For example:
+
+```cpp
+class demo : public so_5::agent_t {
+...
+    void on_some_event(mhood_t<some_msg> cmd) {
+        try {
+            ... // Some processing.
+            if(no_more_work_left())
+                // Normal deregistration of the coop.
+                so_deregister_agent_coop_normally();
+        }
+        catch(...) {
+            // Some error.
+            // Deregister the coop with special 'exit code'.
+            so_deregister_agent_coop(so_5::dereg_reason::user_defined_reason+10);
+        }
+    }
+};
+```
+
+## Calling so_5::environment_t::deregister_coop() Method
+
+Coop can be deregistered by its name via `so_5::environment_t::deregister_coop()` method. It can be useful if decision about coop's deregistration is made outside of the coop. For example:
+
+```cpp
+class worker : public so_5::agent_t {
+public:
+    // This message will be sent to the parent agent if there is no more work.
+    struct no_more_work { const so_5::coop_handle_t coop_; }
+    ...
+    void on_some_event(mhood_t<some_msg> cmd) {
+        ...
+        if(no_more_work_left())
+            so_5::send<no_more_work>(parent_, so_coop());
+    }
+};
+
+class parent : public so_5::agent_t {
+...
+    void on_no_work_for_worker(mhood_t<worker::no_more_work> cmd) {
+        // Worker can be safely destroyed now.
+        so_environment().deregister_coop(cmd->coop_, so_5::dereg_reason::normal);
     }
 };
 ```
