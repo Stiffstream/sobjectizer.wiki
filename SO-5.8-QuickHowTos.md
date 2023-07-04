@@ -23,6 +23,11 @@ Table of Contents
       * [Default Dispatcher Of The Agent's Coop](#default-dispatcher-of-the-agents-coop)
       * [Usage Of so_5::coop_t::make_agent_with_binder() Method](#usage-of-so_5coop_tmake_agent_with_binder-method)
       * [Usage Of Appropriate so_5::coop_t::add_agent() Method](#usage-of-appropriate-so_5coop_tadd_agent-method)
+   * [How To Create A Multi-Producer/Single-Consumer Mbox For An Agent?](#how-to-create-a-multi-producersingle-consumer-mbox-for-an-agent)
+   * [How To Create Multi-Producer/Multi-Consumer Mbox?](#how-to-create-multi-producermulti-consumer-mbox)
+      * [Creation Of Anonymous Standard MPMC Mbox](#creation-of-anonymous-standard-mpmc-mbox)
+      * [Creation Of Named Standard MPMC Mbox](#creation-of-named-standard-mpmc-mbox)
+      * [Creation Of Named User-Supplied Mbox](#creation-of-named-user-supplied-mbox)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -428,4 +433,92 @@ env.introduce_coop([](so_5::coop_t & coop) {
             std::move(second),
             so_5::disp::one_thread::make_dispatcher(env).binder());
     });
+```
+
+# How To Create A Multi-Producer/Single-Consumer Mbox For An Agent?
+
+Each agent in SObjectizer has a personal (direct) MPSC mbox created by the SObjectizer. It can be accessed via `so_5::agent_t::so_direct_mbox()` method.
+
+If it's requred to obtain a new MPSC mbox bound to the agent, the `so_5::agent_t::so_make_new_direct_mbox()` method can be used:
+
+```cpp
+class my_agent final : public so_5::agent_t {
+  ...
+  void so_evt_start() override {
+    const auto new_mbox = so_make_new_direct_mbox();
+    assert(new_mbox->id() != so_direct_mbox()->id());
+    
+    so_subscribe( new_mbox ).event( [](mhood_t<hello) {
+      std::cout << "hello from a new mbox" << std::endl;
+    }
+ 
+    // Give a new mbox to someone else to use.
+    so_5::send<get_my_new_mbox>(dest, new_mbox);
+  }
+};
+```
+
+# How To Create Multi-Producer/Multi-Consumer Mbox?
+
+## Creation Of Anonymous Standard MPMC Mbox
+
+Anonymous MPMC mbox is created by `so_5::environment_t::create_mbox()` method without parameters:
+
+```cpp
+so_5::environment_t & env = ...;
+auto mbox = env.create_mbox();
+```
+
+## Creation Of Named Standard MPMC Mbox
+
+Named MPMC mbox is created by `so_5::environment_t::create_mbox()` method with a name of mbox as a single parameter:
+
+```cpp
+so_5::environment_t & env = ...;
+auto named_mbox = env.create_mbox("hello_box");
+```
+
+*NOTE.* If there is a mbox with the same name then `create_mbox` returns the reference to the existing mbox:
+
+```cpp
+so_5::environment_t & env = ...;
+auto named_mbox1 = env.create_mbox("hello_box");
+auto named_mbox2 = env.create_mbox("hello_box");
+assert(named_mbox1->id() == named_mbox2->id());
+```
+
+## Creation Of Named User-Supplied Mbox
+
+Since v.5.8.0 there is `so_5::environment_t::introduce_named_mbox()` that can be used to create a named user-supplied mbox:
+
+```cpp
+class first_participant final : public so_5::agent_t {
+  const so_5::mbox_t broadcast_mbox_;
+  ...
+public:
+  first_participant(context_t ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , broadcast_mbox_{so_environment().introduce_named_mbox(
+        so_5::mbox_namespace_name_t{"demo"},
+        "message-board",
+        [this]() { return so_5::make_unique_subscribers_mbox(so_environment()); } )
+      }
+  {}
+  ...
+};
+ 
+class second_participant final : public so_5::agent_t {
+  const so_5::mbox_t broadcast_mbox_;
+  ...
+public:
+  second_participant(context_t ctx)
+    : so_5::agent_t{std::move(ctx)}
+    , broadcast_mbox_{so_environment().introduce_named_mbox(
+        so_5::mbox_namespace_name_t{"demo"},
+        "message-board",
+        [this]() { return so_5::make_unique_subscribers_mbox(so_environment()); } )
+      }
+  {}
+  ...
+};
 ```
