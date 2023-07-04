@@ -13,6 +13,9 @@ Table of Contents
       * [Usage Of so_5::environment_t::introduce_coop() Helper Function](#usage-of-so_5environment_tintroduce_coop-helper-function)
       * [Manual Construction And Registration Of A Coop](#manual-construction-and-registration-of-a-coop)
       * [so_5::environment_t::register_agent_as_coop Method](#so_5environment_tregister_agent_as_coop-method)
+   * [How To Make A New Child Cooperation?](#how-to-make-a-new-child-cooperation)
+      * [Usage of so_5::introduce_child_coop() Helper Function](#usage-of-so_5introduce_child_coop-helper-function)
+      * [Passing Parent Coop Handle To make_coop](#passing-parent-coop-handle-to-make_coop)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -255,4 +258,56 @@ env.register_agent_as_coop(
 env.register_agent_as_coop(
     env.make_agent<my_agent>(...),
     so_5::disp::active_obj::make_dispatcher(env).binder());
+```
+
+# How To Make A New Child Cooperation?
+
+## Usage of so_5::introduce_child_coop() Helper Function
+
+The simplest way of creation of a child coop is to use `so_5::introduce_child_coop()` helper function. It has two forms. The first one receives a reference to an agent from parent coop:
+
+```cpp
+class owner : public so_5::agent_t {
+    public :
+    ...
+    void so_evt_start() override {
+        so_5::introduce_child_coop(*this, [](so_5::coop_t & coop) {
+            coop.make_agent<worker>();
+        });
+    }
+};
+```
+
+The second form receives a reference to the parent coop:
+
+```cpp
+// Registration of the parent coop.
+auto parent_coop_obj = env.make_coop();
+... // Filling the parent_coop_obj.
+so_5::coop_handle_t parent_coop_handle = env.register_coop(std::move(parent_coop_obj);
+
+// Registration of a child coop.
+so_5::introduce_child_coop(
+    parent_coop_handle,
+    [](so_5::coop_t & child) {
+        child.make_agent<worker>();
+        ...
+    });
+...
+```
+
+## Passing Parent Coop Handle To make_coop
+
+A child coop can be created by using an old way with `create_coop` and `register_coop` methods:
+
+```cpp
+class owner : public so_5::agent_t {
+    public :
+    ...
+    void so_evt_start() override {
+        auto child = so_environment().make_coop(so_coop()); // owner's coop as the parent.
+        child->make_agent<worker>();
+        so_environment().register_coop(std::move(child));
+    }
+};
 ```
