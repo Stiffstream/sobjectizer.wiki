@@ -19,6 +19,10 @@ Table of Contents
    * [How To Deregister A Cooperation?](#how-to-deregister-a-cooperation)
       * [Calling so_5::agent_t::so_deregister_agent_coop() or so_5::agent_t::so_deregister_agent_coop_normally() Methods](#calling-so_5agent_tso_deregister_agent_coop-or-so_5agent_tso_deregister_agent_coop_normally-methods)
       * [Calling so_5::environment_t::deregister_coop() Method](#calling-so_5environment_tderegister_coop-method)
+   * [How To Bind An Agent To A Dispatcher](#how-to-bind-an-agent-to-a-dispatcher)
+      * [Default Dispatcher Of The Agent's Coop](#default-dispatcher-of-the-agents-coop)
+      * [Usage Of so_5::coop_t::make_agent_with_binder() Method](#usage-of-so_5coop_tmake_agent_with_binder-method)
+      * [Usage Of Appropriate so_5::coop_t::add_agent() Method](#usage-of-appropriate-so_5coop_tadd_agent-method)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -364,4 +368,64 @@ class parent : public so_5::agent_t {
         so_environment().deregister_coop(cmd->coop_, so_5::dereg_reason::normal);
     }
 };
+```
+
+# How To Bind An Agent To A Dispatcher
+
+## Default Dispatcher Of The Agent's Coop
+
+Every agent coop has the default binder. This binder can be used when agent without a specific dispatcher binder is added. The default binder for the coop is specified at the coop creation. For example:
+
+```cpp
+so_5::environment_t & env = ...;
+// Create a new coop with a specific binder as the default binder.
+env.introduce_coop(
+    so_5::disp::active_obj::make_dispatcher(env).binder(),
+    [](so_5::coop_t & coop) {
+        // All agents will be bound to the same dispatcher.
+        // It is because they will use the default binder of the coop.
+        coop.make_agent<first_agent>(...);
+        coop.make_agent<second_agent>(...);
+    });
+```
+
+If the default binder for the coop is not specified then a binder for the default SObjectizer's dispatcher will be used as the default binder.
+
+## Usage Of so_5::coop_t::make_agent_with_binder() Method
+
+A binder can be specified for agent during agent creation in `so_5::coop_t::make_agent_with_binder()` method:
+
+```cpp
+so_5::environment_t & env = ...;
+// Create a new coop with a binder to the default dispatcher.
+env.introduce_coop([](so_5::coop_t & coop) {
+        // This agent will be bound to the default dispatcher.
+        // It is because the default binder will be used.
+        coop.make_agent<first_agent>(...);
+
+        // This agent will be bound to a private one_thread dispatcher.
+        coop.make_agent_with_binder<second_agent>(
+            so_5::disp::one_thread::make_dispatcher(env).binder(),
+            ...);
+    });
+```
+
+## Usage Of Appropriate so_5::coop_t::add_agent() Method
+
+There is an overloaded `so_5::coop_t::add_agent()` method which allows to specify a binder for an agent:
+
+```cpp
+so_5::environment_t & env = ...;
+// Create a new coop with a binder to the default dispatcher.
+env.introduce_coop([](so_5::coop_t & coop) {
+        // This agent will be bound to the default dispatcher.
+        // It is because the default binder will be used.
+        coop.make_agent<first_agent>(...);
+
+        // This agent will be bound to a private one_thread dispatcher.
+        auto second = std::make_unique<second_agent>(...);
+        coop.add_agent(
+            std::move(second),
+            so_5::disp::one_thread::make_dispatcher(env).binder());
+    });
 ```
