@@ -193,7 +193,7 @@ int main() {
 }
 ```
 
-See [Environment Infrastructure](SO-5.8-InDepth-Environment-Infrastructures.md) for more information on this topic.
+See [SO-5.8-InDepth-Environment-Infrastructures] for more information on this topic.
 
 # How To Make A New Cooperation?
 
