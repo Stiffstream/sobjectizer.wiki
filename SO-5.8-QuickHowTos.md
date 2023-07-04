@@ -193,7 +193,7 @@ int main() {
 }
 ```
 
-See [SO-5.8-InDepth-Environment-Infrastructures] for more information on this topic.
+See [Environment-Infrastructures](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Environment-Infrastructures) for more information on this topic.
 
 # How To Make A New Cooperation?
 
