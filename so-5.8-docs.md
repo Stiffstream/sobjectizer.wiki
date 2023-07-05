@@ -47,6 +47,10 @@ Experimental feature(s):
 
 * [Testing](SO-5.8-Experimental-Testing)
 
+Some howtos...
+
+* [Quick HowTos](SO-5.8-QuickHowTos)
+
 # API Reference Manual
 
 If you need an API Reference Manual then you can build it by yourself using the [Doxygen](https://doxygen.nl/) tool:
