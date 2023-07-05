@@ -28,6 +28,15 @@ Table of Contents
       * [Creation Of Anonymous Standard MPMC Mbox](#creation-of-anonymous-standard-mpmc-mbox)
       * [Creation Of Named Standard MPMC Mbox](#creation-of-named-standard-mpmc-mbox)
       * [Creation Of Named User-Supplied Mbox](#creation-of-named-user-supplied-mbox)
+   * [How To Make Subscription For An Agent](#how-to-make-subscription-for-an-agent)
+      * [Subscription To Messages From The Direct Mbox](#subscription-to-messages-from-the-direct-mbox)
+      * [Subscription To Messages From A MPMC Mbox](#subscription-to-messages-from-a-mpmc-mbox)
+   * [How To Check Presence Of A Subscription?](#how-to-check-presence-of-a-subscription)
+      * [Check The Presence Of A Subscription By so_5::agent_t::so_has_subscription() method](#check-the-presence-of-a-subscription-by-so_5agent_tso_has_subscription-method)
+      * [Check The Presence Of A Subscription By so_5::state_t::has_subscription() method](#check-the-presence-of-a-subscription-by-so_5state_thas_subscription-method)
+   * [How To Delete A Subscription?](#how-to-delete-a-subscription)
+   * [How To Setup A Delivery Filter?](#how-to-setup-a-delivery-filter)
+   * [How To Remove A Delivery Filter?](#how-to-remove-a-delivery-filter)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -522,3 +531,236 @@ public:
   ...
 };
 ```
+
+# How To Make Subscription For An Agent
+
+## Subscription To Messages From The Direct Mbox
+
+There are several ways for make subscription to a message from the direct mbox:
+
+```cpp
+class demo : public so_5::agent_t {
+    void handler1(mhood_t<first_msg> cmd) {...}
+    void handler2(mhood_t<second_msg> cmd) {...}
+    ...
+public:
+    ...
+    void so_define_agent() override {
+        // Subscription for the default state.
+        so_subscribe_self()
+                .event(&demo::handler1)
+                .event(&demo::handler2)
+                .event([](mhood_t<third_msg> cmd) {...});
+        
+        // Subscription for states st_one and st_two.
+        so_subscribe_self()
+                .in(st_one)
+                .in(st_two)
+                .event(&demo::handler1)
+                .event(&demo::handler2)
+                .event([](mhood_t<third_msg> cmd) {...});
+                
+        // Subscription for state st_third.
+        st_third
+                .event(&demo::handler1)
+                .event(&demo::handler2)
+                .event([](mhood_t<third_msg> cmd) {...});
+    }
+    ...
+};
+```
+
+## Subscription To Messages From A MPMC Mbox
+
+There are several ways for make subscription to a message from an external MPMC mbox:
+
+```cpp
+class demo : public so_5::agent_t {
+    const so_5::mbox_t external_mbox_;
+    ...
+    void handler1(mhood_t<first_msg> cmd) {...}
+    void handler2(mhood_t<second_msg> cmd) {...}
+    ...
+public:
+    ...
+    virtual void so_define_agent() override {
+        // Subscription for the default state.
+        so_subscribe(external_mbox_)
+                .event(&demo::handler1)
+                .event(&demo::handler2)
+                .event([](mhood_t<third_msg> cmd) {...});
+        
+        // Subscription for states st_one and st_two.
+        so_subscribe(external_mbox_)
+                .in(st_one)
+                .in(st_two)
+                .event(&demo::handler1)
+                .event(&demo::handler2)
+                .event([](mhood_t<third_msg> cmd) {...});
+                
+        // Subscription for state st_third.
+        st_third
+                .event(external_mbox_, &demo::handler1)
+                .event(external_mbox_, &demo::handler2)
+                .event(external_mbox_, [](mhood_t<third_msg> cmd) {...});
+    }
+    ...
+};
+```
+
+# How To Check Presence Of A Subscription?
+
+## Check The Presence Of A Subscription By so_5::agent_t::so_has_subscription() method
+
+There is several ways to check presense of a subscription:
+
+```cpp
+class demo : public so_5::agent_t {
+    const so_5::mbox_t external_mbox_;
+    ...
+    void handler1(mhood_t<first_msg> cmd) {...}
+    void handler2(mhood_t<second_msg> cmd) {...}
+    ...
+    void some_method_with_subscription_checking() {
+        // Is subscription to message of first_msg type from
+        // direct mbox prensent? Check is performed for the default state.
+        if(so_has_subscription(so_direct_mbox(), &demo::handler1)) {...}
+        
+        // Is subscription to message of second_msg type from external_mbox_
+        // present? Check is performed for the default state.
+        if(so_has_subscription(external_mbox_, &demo::handler2)) {...}
+        
+        // Is subscription to message of third_msg type from external_mbox_
+        // present? Check is performed for the default state.
+        if(so_has_subscription<third_msg>(external_mbox_)) {...}
+        
+        // Is subscription to message of first_msg type from
+        // direct mbox prensent? Check is performed for state st_one.
+        if(so_has_subscription(so_direct_mbox(), st_one, &demo::handler1)) {...}
+        
+        // Is subscription to message of second_msg type from external_mbox_
+        // present? Check is performed for state st_two.
+        if(so_has_subscription(external_mbox_, st_two, &demo::handler2)) {...}
+        
+        // Is subscription to message of third_msg type from external_mbox_
+        // present? Check is performed for state st_three.
+        if(so_has_subscription<third_msg>(external_mbox_, st_three)) {...}
+    }
+};
+```
+
+## Check The Presence Of A Subscription By so_5::state_t::has_subscription() method
+
+There are several ways of checking the presence of a subscription via `so_5::state_t::has_subscription()` method:
+
+```cpp
+class demo : public so_5::agent_t {
+    state_t st_one{...};
+    ...
+    void handler1(mhood_t<first_msg> cmd) {...}
+    ...
+    void some_method_with_subscription_checking() {
+        // Check the presence of subscription to message of type third_msg.
+        if(st_one.has_subscription<third_msg>(so_direct_mbox())) {...}
+        
+        // Check the presence of subscription to message of type first_msg.
+        if(st_one.has_subscription(so_direct_mbox(), &demo::handler1)) {...}
+        ...
+    }
+};
+```
+
+# How To Delete A Subscription?
+
+There are several ways to destroy a subscription:
+
+```cpp
+class demo : public so_5::agent_t {
+    state_t st_one{...};
+    ...
+    void handler1(mhood_t<first_msg> cmd) {...}
+    void handler2(mhood_t<second_msg> cmd) {...}
+    ...
+    void method_which_drops_subscriptions() {
+        // Drop the subscription to third_msg in the default state.
+        so_drop_subscription<third_msg>(so_direct_mbox());
+        
+        // Drop the subscription to third_msg in state st_one.
+        so_drop_subscription<third_msg>(so_direct_mbox(), st_one);
+        // Or...
+        st_one.drop_subscription<third_msg>(so_direct_mbox());
+        
+        // Drop the subscription to first_msg in the default state.
+        so_drop_subscription(so_direct_mbox(), &demo::handler1);
+        
+        // Drop the subscription to first_msg in state st_one.
+        so_drop_subscription(so_direct_mbox(), st_one, &demo::handler1);
+        // Or...
+        st_one.drop_subscription(so_direct_mbox(), &demo::handler1);
+        
+        // Drop the subscription to second_msg in all states.
+        so_drop_subscription_for_all_states<second_msg>(so_direct_mbox());
+        // Or...
+        so_drop_subscription_for_all_states(so_direct_mbox(), &demo::handler2);
+    }
+};
+```
+
+# How To Setup A Delivery Filter?
+
+A delivery filter for an immutable message is set by `so_5::agent_t::so_set_delivery_filter()` method:
+
+```cpp
+class demo : public so_5::agent_t {
+    const so_5::mbox_t data_mbox_;
+    ...
+public:
+    ...
+    void so_define_agent() override {
+        // Set a delivery filter to messages of type some_msg from data_mbox_.
+        // Type of message is deduced automatically from lambda's argument type.
+        so_set_delivery_filter(data_mbox_, [](const some_msg & msg) {...});
+        ...
+    }
+};
+```
+
+A delivery filter for a mutable message is set by `so_5::agent_t::so_set_delivery_filter_for_mutable_msg` method:
+
+```cpp
+class demo : public so_5::agent_t {
+    const so_5::mbox_t data_mbox_;
+    ...
+public:
+    ...
+    void so_define_agent() override {
+        // Set a delivery filter to mutable messages of type some_msg from data_mbox_.
+        // Type of message is deduced automatically from lambda's argument type.
+        // Please note that a message is mutable, but the delivery filter gets it
+        // by a const reference (delivery filter can't change the content of
+        // the message).
+        so_set_delivery_filter_for_mutable_msg(data_mbox_, [](const some_msg & msg) {...});
+        ...
+    }
+};
+```
+
+For more information about delivery filters see [InDepth - Message Delivery Filters](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Delivery-Filters).
+
+# How To Remove A Delivery Filter?
+
+A delivery filter is removed by `so_5::agent_t::so_drop_delivery_filter()` method:
+
+```cpp
+class demo : public so_5::agent_t {
+    const so_5::mbox_t data_mbox_;
+    ...
+    void some_method_where_delivery_filter_must_be_dropped() {
+        // Remove delivery filter to messages of type some_msg from data_mbox_.
+        so_drop_delivery_filter<some_msg>(data_mbox_);
+        ...
+    }
+};
+```
+
+For more information about delivery filters see [InDepth - Message Delivery Filters](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Delivery-Filters).
