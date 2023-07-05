@@ -37,6 +37,11 @@ Table of Contents
    * [How To Delete A Subscription?](#how-to-delete-a-subscription)
    * [How To Setup A Delivery Filter?](#how-to-setup-a-delivery-filter)
    * [How To Remove A Delivery Filter?](#how-to-remove-a-delivery-filter)
+   * [How To Setup Message Limits For An Agent?](#how-to-setup-message-limits-for-an-agent)
+   * [How To Assign The Priority For An Agent?](#how-to-assign-the-priority-for-an-agent)
+   * [How To Turn Message Delivery Tracing On?](#how-to-turn-message-delivery-tracing-on)
+   * [How To Work With mchains?](#how-to-work-with-mchains)
+      * [How To Return From so_5::select() When Some mchain Is Closed?](#how-to-return-from-so_5select-when-some-mchain-is-closed)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -583,7 +588,7 @@ class demo : public so_5::agent_t {
     ...
 public:
     ...
-    virtual void so_define_agent() override {
+    void so_define_agent() override {
         // Subscription for the default state.
         so_subscribe(external_mbox_)
                 .event(&demo::handler1)
@@ -764,3 +769,106 @@ class demo : public so_5::agent_t {
 ```
 
 For more information about delivery filters see [InDepth - Message Delivery Filters](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Delivery-Filters).
+
+# How To Setup Message Limits For An Agent?
+
+Message limits are set during agent's construction:
+
+```cpp
+class demo : public so_5::agent_t {
+public:
+    demo(context_t ctx, ... /* other arguments */)
+        : so_5::agent_t(ctx
+            // No more then 20 messages then drop all newest messages.
+            + limit_then_drop<request>(20u)
+            // No more then 1 message then abort the whole application.
+            + limit_then_abort<reconfigure>(1u)
+            // No more then 100 messages then abort the whole application.
+            // But before abortiong this lambda must be invoked.
+            + limit_then_abort<outgoing_package>(100u,
+                [](const so_5::agent_t & agent, const outgoing_package & msg) {
+                    ... /* Some debug logging here. */
+                })
+            // No more then 50 messages then all extra messages must be
+            // redirected to the different mbox.
+            + limit_then_redirect<transform_data>(50u,
+                [this]{ return reserve_destination_; })
+            // No more then 5 messages then all extra messages must be transformed
+            // and resend to the different mbox.
+            // Type of message is deduced automatically.
+            + limit_then_transform(5u,
+                [](const reserve_space & cmd) {
+                    return make_transformed<failed_allocation>(
+                            failure_registrator_,
+                            cmd.request_id);
+                }) )
+            // Set a limit for all other messages.
+            + limit_then_drop<any_unspecified_message>(10u)
+            ...
+    {}
+    ...
+};
+```
+
+For more information about message limits see [InDepth - Message Limits](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Message-Limits).
+
+# How To Assign The Priority For An Agent?
+
+The priority for an agent is set during agent's construction:
+
+```cpp
+class demo : public so_5::agent_t {
+public:
+    demo(context_t ctx, ... /* other arguments */)
+        : so_5::agent_t(ctx
+            // This agent will have priority-3.
+            + so_5::priority_t::p3)
+            ...
+    {}
+    ...
+};
+```
+
+For more information about agent's priorities see [InDepth - Priorities of Agents](https://github.com/Stiffstream/sobjectizer/wiki/SO-5.8-InDepth-Agent-Priorities).
+
+# How To Turn Message Delivery Tracing On?
+
+Message delivery tracing can be turned on in Environment's parameters before start of SObjectizer's Environment:
+
+```cpp
+int main()
+{
+    so_5::launch([](so_5::environment_t & env) {...},
+        [](so_5::environment_params_t & params) {
+            // Turn message delivery tracing on.
+            // Traces will be printed via std::cout.
+            params.message_delivery_tracer(so_5::msg_tracing::std_cout_tracer());
+        } );
+
+    return 0;
+}
+```
+
+*NOTE.* There are also `so_5::msg_tracing::std_cerr_tracer()` and `so_5::msg_tracing::std_clog_tracer()` tracer factories.
+
+# How To Work With mchains?
+
+## How To Return From so_5::select() When Some mchain Is Closed?
+
+By default `so_5::select()` returns only when all mchains will be closed. But sometimes it is necessary to break message processing in `so_5::select()` if any of mchain is closed. It can be done that way:
+
+```cpp
+// Will be turned to 'true' on channel close.
+bool channel_closed = false;
+so_5::select(
+    so_5::from_all()
+        // Handle all incoming message.
+        .handle_all()
+        // Custom predicate for break select.
+        .stop_on([&channel_closed]{ return channel_closed; })
+        // A handler for closed mchain.
+        .on_close([&channel_closed](const so_5::mchain_t &) { channel_closed = true; }),
+    receive_case(...),
+    receive_case(...),
+    ...);
+```
