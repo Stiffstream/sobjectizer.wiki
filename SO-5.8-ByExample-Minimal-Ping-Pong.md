@@ -11,7 +11,7 @@ The description is organized as follows:
 
 Here is the full sample code. Just look it through. It is not necessary to understand the code in details right now. It will be explained below.
 
-**Note.** It is better to read [so-5.8 Basics](SO-5.8-Tutorials-Basics) before this text. But in this particular case, it is not necessary because the sample is pretty simple.
+**Note.** It is better to read [SO-5.8 Basics](SO-5.8-Tutorials-Basics) before this text. But in this particular case, it is not necessary because the sample is pretty simple.
 
 ```cpp
 #include <iostream>
