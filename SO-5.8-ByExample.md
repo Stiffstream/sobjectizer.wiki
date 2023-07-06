@@ -1,1 +1,1 @@
-* [Minimal Ping-Pong](so-5.8-docs/byexample/Minimal-Ping-Pong)
+* [Minimal Ping-Pong](SO-5.8-ByExample-Minimal-Ping-Pong)
