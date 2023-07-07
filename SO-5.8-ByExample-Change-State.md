@@ -301,16 +301,6 @@ The `so_5::agent_t::so_change_state()` method can used to change agent's state:
 so_change_state( st_3 );
 ```
 
-There are also the following alternatives (you can choose any of them based on your aesthetic preferences):
-
-```cpp
-// Calling method of the state_t.
-st_3.activate();
-
-// Using overloaded operator.
-this >>= st_3;
-```
-
 The current agent's state can be detected by `so_5::agent_t::so_current_state()` method. If you use nested states then the status of a state can be checked via `so_5::agent_t::so_is_active_state()` method.
 
 ### Default Agent's State
