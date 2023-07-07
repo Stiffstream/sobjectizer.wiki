@@ -4,3 +4,4 @@
 * [Subscriptions](SO-5.8-ByExample-Subscriptions)
 * [Cooperation Notifications](SO-5.8-ByExample-Cooperation-Notifications)
 * [Coop User Resources](SO-5.8-ByExample-Coop-User-Resources)
+* [Many Timers](SO-5.8-ByExample-Many-Timers)
