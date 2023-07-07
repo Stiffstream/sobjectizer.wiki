@@ -1,4 +1,4 @@
-**Note.** This example is not simple one. It shows more complex usage of SObjectizer's features. Because of that it is recommended to read [SO-5.8 Basics](SO-5.8-Tutorials-Basics), [SO-5.8 InDepth Run-Time Monitoring](SO-5.8-InDepth-Runtime-Monitoring), [SO-5.8 InDepth Message Limits](SO-5.8-InDepth-Message-Limits), and [Dispatchers](SO-5.8-InDepth-Dispatchers) before.
+**Note.** This example is not simple one. It shows more complex usage of SObjectizer's features. Because of that it is recommended to read [SO-5.8 Basics](SO-5.8-Tutorials-Basics), [SO-5.8 InDepth Run-Time Monitoring](SO-5.8-InDepth-Runtime-Monitoring), [SO-5.8 InDepth Message Limits](SO-5.8-InDepth-Message-Limits), and [SO-5.8 InDepth Dispatchers](SO-5.8-InDepth-Dispatchers) before.
 
 # Introduction
 

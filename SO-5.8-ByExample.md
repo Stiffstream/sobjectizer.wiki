@@ -8,5 +8,6 @@
 * [Exception Reaction](SO-5.8-ByExample-Exception-Reaction)
 * [Custom Error Logger](SO-5.8-ByExample-Custom-Error-Logger)
 * [Custom Exception Logger](SO-5.8-ByExample-Custom-Exception-Logger)
+* [Delivery Filters](SO-5.8-ByExample-Delivery-Filters)
 * [Redirect And Transform](SO-5.8-ByExample-Redirect-And-Transform)
 * [Queue Size Stats](SO-5.8-ByExample-Queue-Size-Stats)
