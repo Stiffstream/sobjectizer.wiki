@@ -2,3 +2,4 @@
 * [Periodic Hello World](SO-5.8-ByExample-Periodic-Hello)
 * [Change State](SO-5.8-ByExample-Change-State)
 * [Subscriptions](SO-5.8-ByExample-Subscriptions)
+* [Cooperation Notifications](SO-5.8-ByExample-Cooperation-Notifications)
