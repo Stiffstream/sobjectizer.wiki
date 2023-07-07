@@ -3,3 +3,4 @@
 * [Change State](SO-5.8-ByExample-Change-State)
 * [Subscriptions](SO-5.8-ByExample-Subscriptions)
 * [Cooperation Notifications](SO-5.8-ByExample-Cooperation-Notifications)
+* [Coop User Resources](SO-5.8-ByExample-Coop-User-Resources)
