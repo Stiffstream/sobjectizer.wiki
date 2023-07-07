@@ -7,3 +7,4 @@
 * [Many Timers](SO-5.8-ByExample-Many-Timers)
 * [Exception Reaction](SO-5.8-ByExample-Exception-Reaction)
 * [Custom Error Logger](SO-5.8-ByExample-Custom-Error-Logger)
+* [Custom Exception Logger](SO-5.8-ByExample-Custom-Exception-Logger)
