@@ -14,3 +14,4 @@
 * [Machine Control](SO-5.8-ByExample-Machine-Control)
 * [Work Stealing](SO-5.8-ByExample-Work-Stealing)
 * [News Board](SO-5.8-ByExample-News-Board)
+* [Producer Consumer MChain](SO-5.8-ByExample-Producer-Consumer-MChain)
