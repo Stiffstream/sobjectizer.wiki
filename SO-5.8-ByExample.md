@@ -11,3 +11,4 @@
 * [Delivery Filters](SO-5.8-ByExample-Delivery-Filters)
 * [Redirect And Transform](SO-5.8-ByExample-Redirect-And-Transform)
 * [Queue Size Stats](SO-5.8-ByExample-Queue-Size-Stats)
+* [Machine Control](SO-5.8-ByExample-Machine-Control)
