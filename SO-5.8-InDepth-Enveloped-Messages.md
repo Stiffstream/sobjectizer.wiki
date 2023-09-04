@@ -132,6 +132,8 @@ Please note that `access_hook()` is marked as `noexcept`. It must not allow exce
 
 If an envelope is passed to MPMC-mbox then hook methods can be called more than once. It is because there can be several receivers of the message inside the envelope.
 
+Moreover, there can be several parallel invocations of `access_hook` with different values of the `context` parameter. For example, an envelope can be inspected by delivery filter for the first receiver, a transformation procedure can be started for the second receiver, and an event handler can be called for the third receiver.
+
 # Envelope And Multithreading
 
 Because envelopes can be sent to MPMC-mboxes there is a possibility that envelope's hooks will be called at the same time on different threads.
