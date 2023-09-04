@@ -1,9 +1,11 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
    * [Delivery filters and MPSC-mboxes and mutable messages](#delivery-filters-and-mpsc-mboxes-and-mutable-messages)
    * [Requirements for delivery filters](#requirements-for-delivery-filters)
+      * [Delivery filters and exceptions](#delivery-filters-and-exceptions)
    * [Delivery filters and subscriptions](#delivery-filters-and-subscriptions)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
@@ -81,7 +83,7 @@ After the introduction of delivery filters multi-producer multi-consumer mboxes 
 * every subscriber in that list can have an optional delivery filter;
 * during message delivery mbox walks through that list and checks the delivery filter for every subscriber. If there is a delivery filter and it returns `false` then the message is not delivered to that subscriber. If there is no delivery filter or delivery filter returns `true` then the message is stored to the subscriber's event queue.
 
-It's important to highlight that all delivery filters are applied within `send` call. If a delivery filter prohibit message delivery then the message won't be stored into agent's event_queue at all. It also means that delivery filters are called from the sender thread.
+It's important to highlight that all delivery filters are applied within `send` call. If a delivery filter prohibits message delivery then the message won't be stored into agent's event_queue at all. It also means that delivery filters are called from the sender thread.
 
 Please note that delivery filter is applied to a message only once -- during message dispatching inside mbox. When a message is stored in an agent's event queue and then extracted for processing the message instance no more checked. It can be very important if the delivery filter is replaced by a new one. For example:
 
@@ -159,6 +161,15 @@ There are some demands to delivery filters implementations:
 * delivery filter must be thread-safe. It is because it will be called on different working threads, probably at the same time;
 
 In the ideal case, a delivery filter must be represented by a small and light side-effect free lambda-function (like in the example above).
+
+## Delivery filters and exceptions
+
+Delivery filters are allowed to throw exceptions. However, an exception from delivery filter may influence the application the following way:
+
+* if a message is being sent into MPMC mbox and there are several receives for this message then some receives may get the message, but some may not, because the exception will break `send` and `send` will let the exception go out;
+* if a delayer or periodic message is being delivered by the timer thread and delivery filter throws then the whole application will be aborted becase the delivery actions for the timer thread shouldn't throw.
+
+Because of that is it better to avoid throwing exceptions from delivery filters.
 
 # Delivery filters and subscriptions
 
