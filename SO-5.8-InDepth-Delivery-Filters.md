@@ -81,6 +81,8 @@ After the introduction of delivery filters multi-producer multi-consumer mboxes 
 * every subscriber in that list can have an optional delivery filter;
 * during message delivery mbox walks through that list and checks the delivery filter for every subscriber. If there is a delivery filter and it returns `false` then the message is not delivered to that subscriber. If there is no delivery filter or delivery filter returns `true` then the message is stored to the subscriber's event queue.
 
+It's important to highlight that all delivery filters are applied within `send` call. If a delivery filter prohibit message delivery then the message won't be stored into agent's event_queue at all. It also means that delivery filters are called from the sender thread.
+
 Please note that delivery filter is applied to a message only once -- during message dispatching inside mbox. When a message is stored in an agent's event queue and then extracted for processing the message instance no more checked. It can be very important if the delivery filter is replaced by a new one. For example:
 
 ```cpp
