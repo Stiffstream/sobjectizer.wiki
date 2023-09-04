@@ -164,12 +164,9 @@ In the ideal case, a delivery filter must be represented by a small and light si
 
 ## Delivery filters and exceptions
 
-Delivery filters are allowed to throw exceptions. However, an exception from delivery filter may influence the application the following way:
+**Delivery filters must not throw exceptions!**
 
-* if a message is being sent into MPMC mbox and there are several receives for this message then some receives may get the message, but some may not, because the exception will break `send` and `send` will let the exception go out;
-* if a delayer or periodic message is being delivered by the timer thread and delivery filter throws then the whole application will be aborted becase the delivery actions for the timer thread shouldn't throw.
-
-Because of that is it better to avoid throwing exceptions from delivery filters.
+An attempt to throw an exception from a delivery filter will lead to termination of the while application (as a consequence of throwing an exception from a `noexcept` function).
 
 # Delivery filters and subscriptions
 
