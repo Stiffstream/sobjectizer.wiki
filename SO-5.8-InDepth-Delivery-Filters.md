@@ -147,7 +147,7 @@ void my_agent::so_define_agent()
 }
 ```
 
-**NOTE.** Not all types of MPSC-mboxes may support delivery filters. The standard implementation of MPSC-mbox in SObjectizer supports delivery filters. Some implementations of MPSC-mboxes in [so5extra](https://github.com/stiffstream/so5extra) supports delivery filters (like unique_subscribers mbox), some don't support them (like round_robin mbox). It means that `so_set_delivery_filter` can throw if it's called for MPSC-mbox that doesn't support delivery filters.
+**NOTE.** Not all types of MPSC-mboxes may support delivery filters. The standard implementation of MPSC-mbox in SObjectizer supports delivery filters. Some implementations of MPSC-mboxes in [so5extra](https://github.com/stiffstream/so5extra) supports delivery filters (like inflight_limit mbox), some don't support them (like round_robin mbox). It means that `so_set_delivery_filter` can throw if it's called for MPSC-mbox that doesn't support delivery filters.
 
 # Requirements for delivery filters
 
