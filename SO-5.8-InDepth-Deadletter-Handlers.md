@@ -243,7 +243,7 @@ void handler(const mhood_t<message_type> &) const;
 It means that if a deadletter handler has to handle signals then it should has the following format:
 
 ```cpp
-ret_type handler(mhood_t<signal_type>);
+void handler(mhood_t<signal_type>);
 ```
 
 For example:
