@@ -49,13 +49,13 @@ The whole source code of tricky_thread_pool dispatcher implementation can be fou
 
 ## Interfaces behind a dispatcher
 
-There is no specific interface for a dispatcher in SObjectizer-5.6. Literally, any object can play the role of the dispatcher. But there are two interfaces tightly related to a dispatcher and those should be implemented for a custom dispatcher.
+There is no specific interface for a dispatcher in SObjectizer-5.8. Literally, any object can play the role of the dispatcher. But there are two interfaces tightly related to a dispatcher and those should be implemented for a custom dispatcher.
 
 The first interface is `disp_binder_t`. An object of that type is responsible for binding an agent to the dispatcher instance. Every dispatcher has its own implementation of `disp_binder_t` interface.
 
 The second interface is `event_queue_t`. Its goal is providing a way to push the demand for message handling to the dispatcher. Again, every dispatcher has its own implementation of `event_queue_t` interface.
 
-The standard dispatchers in SObjectizer-5.6 also provide a `dispatcher_handle_t` type. This type is like `shared_ptr` and is used for holding a smart reference to an instance of the dispatcher. So if we look at the signature of `make_dispatcher` function for example for adv_thread_pool dispatcher we can see the following prototype:
+The standard dispatchers in SObjectizer-5.8 also provide a `dispatcher_handle_t` type. This type is like `shared_ptr` and is used for holding a smart reference to an instance of the dispatcher. So if we look at the signature of `make_dispatcher` function for example for adv_thread_pool dispatcher we can see the following prototype:
 ```cpp
 inline dispatcher_handle_t
 make_dispatcher(
@@ -167,7 +167,7 @@ tricky_dispatcher_t(
    shutdown_work_threads();
 }
 ```
-It means that a tricky dispatcher starts as soon as we created it. And will be stopped automatically when all agents bound to it will be destroyed (aka deregistered from SObjectizer). All the standard dispatchers in SObjectizer-5.6 work that way.
+It means that a tricky dispatcher starts as soon as we created it. And will be stopped automatically when all agents bound to it will be destroyed (aka deregistered from SObjectizer). All the standard dispatchers in SObjectizer-5.8 work that way.
 
 ## The implementation of worker threads
 
@@ -261,7 +261,7 @@ The second thing is the representation of the type of message as `std::type_inde
 
 ## The implementation of disp_binder_t interface
 
-The `disp_binder_t` in SObjectizer-5.6 contains four pure virtual methods that should be defined in the dispatcher implementation. They reflect the multi-stage procedure of the binding of an agent to a dispatcher. This procedure includes the following steps:
+The `disp_binder_t` in SObjectizer-5.8 contains four pure virtual methods that should be defined in the dispatcher implementation. They reflect the multi-stage procedure of the binding of an agent to a dispatcher. This procedure includes the following steps:
 
 * preallocation of all necessary resources for all agents for the coop being registered. If a resource for some agent can't be allocated then all previously allocated resources should be deallocated and the registration procedure will be canceled. The failures on this stage are allowed and regarded as recoverable;
 * binding of all agents from the registering coop to the corresponding dispatchers. It's assumed that all necessary resources are preallocated on the previous step. So a failure on that stage is regarded as unrecoverable.
