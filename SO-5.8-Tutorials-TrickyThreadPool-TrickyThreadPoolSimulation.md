@@ -259,6 +259,12 @@ The second thing is the representation of the type of message as `std::type_inde
 
 **NOTE.** SObjectizer can't recover if `push_evt_finish` method throws, that is why it's declared as `noexcept`. But noexcept guarantee can't be provided in such an implementation, because `so_5::send` can throw. We don't care about the consequences, it's better to terminate the whole application if `so_5::send` throws in `push_evt_finish`.
 
+### A note about special evt_start and evt_finish demands
+
+The `push_evt_start` method of `event_queue_t` enqueues a special evt_start event for an agent. This event must be the first event delivered to the agent. It is very important if a custom dispatcher implements some kind of event prioritization or uses different queues for different types of messages. In this example we don't care about the priority of evt_start event because only one agent is bound to the dispatcher and this agent starts all its operation in `so_evt_start`, so there is no way to send something to the agent before evt_start.
+
+The `push_evt_finish` method of `event_queue_t` enqueues a special evt_finish event for an agent. This event must be the last event ever delivered to the agent. The implementation shown doesn't take care of it: teoretically it's possible that evt_finish for the agent will be extracted and processed by `second_type_thread_body` before `init_reinit_ch_` becomes empty and this may lead to a case when `init_device_t` or `reinit_device_t` will be delivered to the agent after completion of `so_evt_finish`. This issue wasn't addressed in the current implementation to keep the code as simple and compact as possible (please note that it's just a demo, not a battle-tested code).
+
 ## The implementation of disp_binder_t interface
 
 The `disp_binder_t` in SObjectizer-5.8 contains four pure virtual methods that should be defined in the dispatcher implementation. They reflect the multi-stage procedure of the binding of an agent to a dispatcher. This procedure includes the following steps:
