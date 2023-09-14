@@ -128,8 +128,8 @@ There is no need to have two containers for two types of worker threads: we can 
 // Helper method for shutdown and join all threads.
 void shutdown_work_threads() noexcept {
    // Both channels should be closed first.
-   so_5::close_drop_content(init_reinit_ch_);
-   so_5::close_drop_content(other_demands_ch_);
+   so_5::close_drop_content(so_5::terminate_if_throws, init_reinit_ch_);
+   so_5::close_drop_content(so_5::terminate_if_throws, other_demands_ch_);
 
    // Now all threads can be joined.
    for(auto & t : work_threads_)
