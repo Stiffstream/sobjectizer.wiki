@@ -182,15 +182,15 @@ static void exec_demand_handler(so_5::execution_demand_t d) {
 void first_type_thread_body() {
    // Run until all channels will be closed.
    so_5::select(so_5::from_all().handle_all(),
-         case_(init_reinit_ch_, exec_demand_handler),
-         case_(other_demands_ch_, exec_demand_handler));
+         receive_case(init_reinit_ch_, exec_demand_handler),
+         receive_case(other_demands_ch_, exec_demand_handler));
 }
 
 // The body for a thread of the second type.
 void second_type_thread_body() {
    // Run until all channels will be closed.
    so_5::select(so_5::from_all().handle_all(),
-         case_(other_demands_ch_, exec_demand_handler));
+         receive_case(other_demands_ch_, exec_demand_handler));
 }
 ```
 
