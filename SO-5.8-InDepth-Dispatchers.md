@@ -209,14 +209,14 @@ For many SObjectizer use cases, this isn't a problem. But if a user wants to use
 
 # An Overview Of Existing Dispatchers
 
-There are eight standard dispatchers in SObjectizer-5.8
+There are ten standard dispatchers in SObjectizer-5.8
 
 Five of them do not support agent's priorities. These dispatchers think that all agents have the same priority:
 
-* one_thread,
+* one_thread, nef_one_thread,
 * active_obj,
 * active_group,
-* thread_pool
+* thread_pool, nef_thread_pool,
 * adv_thread_pool.
 
 Three dispatchers support agent's priorities. They schedule agents with respect to agent's priority:
@@ -336,6 +336,8 @@ env.register_coop( std::move(coop) );
 thread_pool dispatcher creates a pool with several worker threads.  An agent bound to thread_pool dispatcher can handle its events on any of worker threads from that pool.
 
 thread_pool dispatcher guarantees that at any given moment only single event handler of the agent might run thus using only one of the working threads. It is impossible to run event handlers e1 and e2 of agent A on a different thread at the same time.
+
+**Attention.** *This dispatcher doesn't guarantee that `so_evt_start` and `so_evt_finish` will be called on the same worker thread. It is possible that `so_evt_start` is called on one thread, but `so_evt_finish` on another. This fact should be taken into account if it's necessary to run `so_evt_start`/`so_evt_finish` on the same thread.*
 
 The most complicated moment in thread_pool dispatcher is event queues. There are two important things which need to be mentioned for the understanding of thread_pool dispatcher logic:
 
@@ -485,12 +487,16 @@ void init( so_5::environment_t & env )
 }
 ```
 
+**Attention.** *This dispatcher doesn't guarantee that `so_evt_start` and `so_evt_finish` will be called on the same worker thread. It is possible that `so_evt_start` is called on one thread, but `so_evt_finish` on another. This fact should be taken into account if it's necessary to run `so_evt_start`/`so_evt_finish` on the same thread.*
+
 ## adv_thread_pool Dispatcher
 
 adv_thread_pool dispatcher is similar to thread_pool dispatcher but has two important differences:
 
 1. It allows invoking of several thread-safe event handlers for an agent at the same time on different threads.
 2. As a consequence of the previous point, there is no max_demands_at_once parameter.
+
+**Attention.** *This dispatcher doesn't guarantee that `so_evt_start` and `so_evt_finish` will be called on the same worker thread. It is possible that `so_evt_start` is called on one thread, but `so_evt_finish` on another. This fact should be taken into account if it's necessary to run `so_evt_start`/`so_evt_finish` on the same thread.*
 
 Every working thread in adv_thread_pool works this way:
 
