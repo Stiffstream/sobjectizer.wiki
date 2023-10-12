@@ -28,4 +28,5 @@ The list of SObjectizer's related articles:
 
 Marco Arena's series "SObjectizer Tales":
 
-1. [Prelude](https://marcoarena.wordpress.com/2023/10/05/sobjectizer-tales-prelude/) ([mirror on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-prelude-5bi8)).
+1. [Prelude](https://marcoarena.wordpress.com/2023/10/05/sobjectizer-tales-prelude/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-prelude-5bi8)).
+2. [Producing Images](https://marcoarena.wordpress.com/2023/10/12/sobjectizer-tales-1/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-1-producing-images-5cjh)).
