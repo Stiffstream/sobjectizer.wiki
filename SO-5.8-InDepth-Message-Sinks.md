@@ -402,7 +402,33 @@ so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(binding, source_mbo
     });
 ```
 
-Under the hood the `so_5::bind_transformer` uses `so_5::msinks::transform_then_redirect` factory function(s). The `so_5::msinks::transform_then_redirect` is also a new feature of v.5.8.1. It can be used by a user if simple `so_5::bind_transformer` is not enough.
+Under the hood the `so_5::bind_transformer` uses `so_5::msinks::transform_then_redirect` factory function(s). The `so_5::msinks::transform_then_redirect` is also a new feature of v.5.8.1. It can be used by a user if simple `so_5::bind_transformer` is not enough. For example:
+
+```cpp
+struct part { ... };
+struct compound {
+   part m_first;
+   part m_second;
+};
+
+...
+so_5::mbox_t src_mbox = ...;
+so_5::mbox_t dest_mbox = ...;
+
+so_5::msink_t my_transformation_sink =
+   so_5::msinks::transform_then_redirect< so_5::mutable_msg<compound> >(
+      src_mbox->environment(),
+      [dest_mbox](compound & msg) { // or [dest_mbox](auto & msg)
+            return so_5::make_transformed<part>(
+               dest_mbox, // Destination for the transformed message.
+               std::move(msg.m_first) // Initializer for the new `part` instance.
+            );
+      }));
+      
+// The my_transformation_sink can now be passed to bind() method of
+// so_5::single_sink_binding_t/multi_sink_binding_t, or for implementation
+// of a more complex message sink.
+```
 
 # Another possible application
 
