@@ -1,19 +1,21 @@
 Table of Contents
 =================
 
-   * [Table of Contents](#table-of-contents)
-   * [The problem and the proposed solution](#the-problem-and-the-proposed-solution)
-      * [The standard single_sink_binding_t and multi_sink_binding_t classes](#the-standard-single_sink_binding_t-and-multi_sink_binding_t-classes)
-         * [The lifetime of single_sink_binding_t and multi_sink_binding_t objects](#the-lifetime-of-single_sink_binding_t-and-multi_sink_binding_t-objects)
-   * [message_sinks and delivery filters](#message_sinks-and-delivery-filters)
-   * [Another possible application](#another-possible-application)
-   * [Some technical details](#some-technical-details)
-      * [abstract_message_sink_t](#abstract_message_sink_t)
-         * [Importance of redirection_deep value](#importance-of-redirection_deep-value)
-         * [Handling of message limits for agents](#handling-of-message-limits-for-agents)
-      * [abstract_sink_owner_t and msink_t](#abstract_sink_owner_t-and-msink_t)
-      * [simple_sink_owner_t](#simple_sink_owner_t)
-      * [Comparison of pointers to message_sinks](#comparison-of-pointers-to-message_sinks)
+* [Table of Contents](#table-of-contents)
+* [The problem and the proposed solution](#the-problem-and-the-proposed-solution)
+   * [The standard single_sink_binding_t and multi_sink_binding_t classes](#the-standard-single_sink_binding_t-and-multi_sink_binding_t-classes)
+      * [The lifetime of single_sink_binding_t and multi_sink_binding_t objects](#the-lifetime-of-single_sink_binding_t-and-multi_sink_binding_t-objects)
+* [message_sinks and delivery filters](#message_sinks-and-delivery-filters)
+* [Ready-to-use messages sinks in SObjectizer](#ready-to-use-messages-sinks-in-sobjectizer)
+   * [bind_transformer and transform_then_redirect](#bind_transformer-and-transform_then_redirect)
+* [Another possible application](#another-possible-application)
+* [Some technical details](#some-technical-details)
+   * [abstract_message_sink_t](#abstract_message_sink_t)
+      * [Importance of redirection_deep value](#importance-of-redirection_deep-value)
+      * [Handling of message limits for agents](#handling-of-message-limits-for-agents)
+   * [abstract_sink_owner_t and msink_t](#abstract_sink_owner_t-and-msink_t)
+   * [simple_sink_owner_t](#simple_sink_owner_t)
+   * [Comparison of pointers to message_sinks](#comparison-of-pointers-to-message_sinks)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -324,6 +326,84 @@ binding.bind<msg_demo>(src, so_5::wrap_to_msink(dest),
    });
 ```
 
+# Ready-to-use messages sinks in SObjectizer
+
+## bind_transformer and transform_then_redirect
+
+Since v.5.8.1 there is an implementation of a message sink that transforms and redirects a message/signal.
+
+The easiest way to use this functionality is to use the `so_5::bind_transformer` helper function:
+
+```cpp
+so_5::single_sink_binding_t binding; // Or so_5::multi_sink_binding_t.
+
+so_5::bind_transformer(binding, source_mbox,
+    // Type of the incoming message will be deduced from a lambda parameter.
+    [dest_mbox](const source_msg_type & msg) {
+        return so_5::make_transformed<result_msg_type>(dest_mbox,
+            ... /* some values from msg */ );
+    });
+    
+// Type of the source message is specified explicitly.
+// This is required for mutable messages and signals.
+so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(binding, source_mbox,
+    [dest_mbox](source_msg_type & msg) // Note the use of non-const reference, it is
+                                       // allowed here because the message is mutable.
+    {
+        return so_5::make_transformed<result_msg_type>(dest_mbox,
+            ... /* some values from msg */ );
+    });
+    
+so_5::bind_transformer< source_signal_type >(binding, source_mbox,
+    [dest_mbox]() // Note that transformer lambda without a parameter has to
+                  // be used for signals.
+    {
+        return so_5::make_transformed<result_signal_type>(dest_mbox);
+    });
+```
+
+A transformer functor (a lambda or free standing function) should return either `so_5::transformed_message_t<Msg>` or `std::optional< so_5::transformed_message_t<Msg> >`. If an empty `std::optional` is returned then nothing will be redirected:
+
+```cpp
+so_5::bind_transformer(binding, source_mbox,
+   [dest_mbox](const source_msg_type & msg) -> std::optional<so_5::transformed_message_t<result_msg_type>>
+   {
+      // Check the possibility of transformation. If it is not possible then
+      // the message will be discarded by this message sink.
+      if(transformation_enabled(msg)) {
+         // Do the transformation.
+         return { so_5::make_transformed<result_msg_type>(dest_mbox, ...) };
+      }
+      else {
+         // Empty std::optional tells to discard the message.
+         return std::nullopt;
+      }
+   });
+```
+
+The `so_5::bind_transformer` allows to specify an optional delivery filter (note that a delivery filter can only be specified for messages, not signals):
+
+```cpp
+so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(binding, source_mbox,
+    // The transformer.
+    [dest_mbox](source_msg_type & msg) // Note the use of non-const reference, it is
+                                       // allowed here because the message is mutable.
+    {
+        return so_5::make_transformed<result_msg_type>(dest_mbox,
+            ... /* some values from msg */ );
+    },
+    // The delivery filter. The delivery filter will be called first and only
+    // if the delivery filter return `true` the transformer will be invoked.
+    [](const auto & msg) // Note the use of const-reference.
+                         // Delivery filters always receive const-references,
+                         // even for mutable messages.
+    {
+        return ... /* some condition that uses the content of the `msg` */;
+    });
+```
+
+Under the hood the `so_5::bind_transformer` uses `so_5::msinks::transform_then_redirect` factory function(s). The `so_5::msinks::transform_then_redirect` is also a new feature of v.5.8.1. It can be used by a user if simple `so_5::bind_transformer` is not enough.
+
 # Another possible application
 
 Redirecting a message from one mbox to another is just one application of the new message_sink abstraction. We believe there may be other applications for it.
@@ -384,6 +464,7 @@ For example, the standard implementation of message_sink for agent does the foll
 * if the message isn't discarded nor redirected (by overflow reaction) then it will be pushed to the agent's event_queue.
 
 The standard implementation of message_sink returned by `so_5::wrap_to_msink()` only controls the `redirection_deep` value and, if it's OK, calls `do_deliver_message` for the wrapped mbox.
+
 ### Importance of redirection_deep value
 
 Because now messages from one mbox can be redirected to another mbox is easy to create circular redirections, for example:
