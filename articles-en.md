@@ -32,3 +32,4 @@ Marco Arena's series "SObjectizer Tales":
 2. [Producing Images](https://marcoarena.wordpress.com/2023/10/12/sobjectizer-tales-1/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-1-producing-images-5cjh)).
 3. [Can you call me back?](https://marcoarena.wordpress.com/2023/10/19/sobjectizer-tales-2) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-2-can-you-call-me-back-4f3p)).
 4. [Acquisition loop revisited](https://marcoarena.wordpress.com/2023/10/26/sobjectizer-tales-3/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-3-acquisition-loop-revisited-b29)).
+5. [Handling commands](https://marcoarena.wordpress.com/2023/11/02/sobjectizer-tales-4/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-4-handling-commands-3jbb)).
