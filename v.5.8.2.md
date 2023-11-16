@@ -69,6 +69,7 @@ class my_exception final : public std::runtime_error {...}
 ...
 try {
   so_5::wrapped_env_t sobjectizer{
+      so_5::wrapped_env_t::wait_init_completion,
       [](so_5::environment_t &) {
         throw my_exception{...};
       }
