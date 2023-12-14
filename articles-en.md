@@ -38,3 +38,5 @@ Marco Arena's series "SObjectizer Tales":
 8. [Agent composition](https://marcoarena.wordpress.com/2023/11/23/sobjectizer-tales-7/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-7-agent-composition-8ij)).
 9. [Representing errors](https://marcoarena.wordpress.com/2023/11/30/sobjectizer-tales-8/") (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-8-representing-errors-37of)).
 10. [Splitting work](https://marcoarena.wordpress.com/2023/12/07/sobjectizer-tales-9/") (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-9-splitting-work-40l7)).
+11. [Handling GUI from main](https://marcoarena.wordpress.com/2023/12/14/sobjectizer-tales-10) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-10-handling-gui-from-main-3en4)).
+
