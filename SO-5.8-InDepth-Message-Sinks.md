@@ -159,7 +159,7 @@ const so_5::mbox_t distribution_mbox = data_distributor->distribution_mbox();
 const so_5::mbox_t first_dest = first_handler->so_direct_mbox();
 const so_5::mbox_t second_dest = second_handler->so_direct_mbox();
 
-auto binding = std::make_unique<so_5::single_sink_binding_t>();
+auto binding = std::make_unique<so_5::multi_sink_binding_t>();
 binding->bind<MsgA>(distribution_mbox, so_5::wrap_to_msink(first_dest));
 binding->bind<MsgB>(distribution_mbox, so_5::wrap_to_msink(first_dest));
 binding->bind<MsgC>(distribution_mbox, so_5::wrap_to_msink(second_dest));
@@ -173,7 +173,7 @@ With this approach a message will be sent to the appropriate handler almost dire
 
 The message_sink abstraction allows implementation of very flexible message delivery schemes but direct work with message_sink requires deep understanding of how message_sinks works and very careful use of message_sink objects. To simplify life in common cases a couple of standard helper classes have been added to v.5.8.0: `so_5::single_sink_binding_t` and `so_5::multi_sink_binding_t`. They allow you to create and hold subscriptions to a message from a mbox to an arbitrary message_sink.
 
-The simplest one is the `so_5::single_sink_binding_t` class. It holds just one subscription for message A from mbox M. For example:
+The simplest one is the `so_5::single_sink_binding_t` class. It holds just one subscription regardless of the message type and/or message source. For example:
 
 ```cpp
 so_5::single_sink_binding_t binding;
@@ -189,14 +189,14 @@ binding.bind<MsgA>(src, dest_two);
 so_5::send<MsgA>(src, ...);
 ```
 
-However, an instance of `so_5::single_sink_binding_t` can hold multiple binding for different (msg_type, src_mbox) pairs:
+Please note that an instance of `so_5::single_sink_binding_t` can't hold multiple binding for different (msg_type, src_mbox) pairs:
 
 ```cpp
 so_5::single_sink_binding_t binding;
 binding.bind<MsgA>(src, dest_one);
-binding.bind<MsgB>(src, dest_one);
-binding.bind<MsgC>(src, dest_two);
-binding.bind<MsgD>(src, dest_three);
+binding.bind<MsgB>(src, dest_one); // Replaces subscription to MsgA from src.
+binding.bind<MsgC>(src, dest_two); // Replaces subscription to MsgB from src.
+binding.bind<MsgD>(src, dest_three); // Replaces subscription to MsgC from src.
 ...
 ```
 
@@ -277,7 +277,7 @@ env.introduce_coop([&](so_5::coop_t & coop) {
    auto * second = coop.make_agent<second_handler>(...);
 
    auto * binding = coop.take_under_control(
-      std::make_unique<so_5::single_sink_binding_t>());
+      std::make_unique<so_5::multi_sink_binding_t>());
 
    binding->bind<MsgA>(distributor->distribution_mbox(),
       so_5::wrap_to_msink(first->so_direct_mbox()));
@@ -335,18 +335,19 @@ Since v.5.8.1 there is an implementation of a message sink that transforms and r
 The easiest way to use this functionality is to use the `so_5::bind_transformer` helper function:
 
 ```cpp
-so_5::single_sink_binding_t binding; // Or so_5::multi_sink_binding_t.
+so_5::single_sink_binding_t first_binding; // Or so_5::multi_sink_binding_t.
 
-so_5::bind_transformer(binding, source_mbox,
+so_5::bind_transformer(first_binding, source_mbox,
     // Type of the incoming message will be deduced from a lambda parameter.
     [dest_mbox](const source_msg_type & msg) {
         return so_5::make_transformed<result_msg_type>(dest_mbox,
             ... /* some values from msg */ );
     });
     
+so_5::single_sink_binding_t second_binding; // Or so_5::multi_sink_binding_t.
 // Type of the source message is specified explicitly.
 // This is required for mutable messages and signals.
-so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(binding, source_mbox,
+so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(second_binding, source_mbox,
     [dest_mbox](source_msg_type & msg) // Note the use of non-const reference, it is
                                        // allowed here because the message is mutable.
     {
@@ -354,7 +355,8 @@ so_5::bind_transformer< so_5::mutable_msg<source_msg_type> >(binding, source_mbo
             ... /* some values from msg */ );
     });
     
-so_5::bind_transformer< source_signal_type >(binding, source_mbox,
+so_5::single_sink_binding_t third_binding; // Or so_5::multi_sink_binding_t.
+so_5::bind_transformer< source_signal_type >(third_binding, source_mbox,
     [dest_mbox]() // Note that transformer lambda without a parameter has to
                   // be used for signals.
     {

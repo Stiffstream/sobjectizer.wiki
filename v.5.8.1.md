@@ -14,7 +14,8 @@ The v.5.8.1 provides a ready-to use implementation of a message sink that transf
 The easiest way to use this functionality is to use the `so_5::bind_transformer` helper function:
 
 ```cpp
-so_5::single_sink_binding_t binding; // Or so_5::multi_sink_binding_t.
+so_5::multi_sink_binding_t binding; // Can't use single_sink_binding_t here because
+                                    // binding object will hold several bindings.
 
 so_5::bind_transformer(binding, source_mbox,
     // Type of the incoming message will be deduced from a lambda parameter.
