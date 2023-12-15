@@ -197,6 +197,8 @@ binding.bind<MsgA>(src, dest_one);
 binding.bind<MsgB>(src, dest_one); // Replaces subscription to MsgA from src.
 binding.bind<MsgC>(src, dest_two); // Replaces subscription to MsgB from src.
 binding.bind<MsgD>(src, dest_three); // Replaces subscription to MsgC from src.
+binding.bind<MsgA>(another_src, dest_one); // Replaces subscription to MsgD from src.
+binding.bind<MsgB>(another_src, dest_two); // Replaces subscription to MsgA from another_src.
 ...
 ```
 
