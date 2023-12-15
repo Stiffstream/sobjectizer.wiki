@@ -189,7 +189,7 @@ binding.bind<MsgA>(src, dest_two);
 so_5::send<MsgA>(src, ...);
 ```
 
-Please note that an instance of `so_5::single_sink_binding_t` can't hold multiple binding for different (msg_type, src_mbox) pairs:
+Please note that an instance of `so_5::single_sink_binding_t` can't hold multiple bindings for different (msg_type, src_mbox) pairs:
 
 ```cpp
 so_5::single_sink_binding_t binding;
