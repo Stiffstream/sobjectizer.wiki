@@ -25,6 +25,7 @@ The list of SObjectizer's related articles:
 10. Pavel Vainerman. [If your project is «Theatre» then use actors](https://habr.com/ru/post/452464/) -- *A story about SObjectizer usage in the development of automated control system for a theatre's scenery.* (2019.05.20)
 11. [Just take a look at SObjectizer if you want to use Actors or CSP in your C++ project](https://habr.com/post/458202/) -- *A big overview of SObjectizer* (2019.06.30)
 12. [A declarative data-processing pipeline on top of actors? Why not?](https://habr.com/en/post/460123/) -- *An experiment of making data-processing pipeline DSL on top of SObjectizer and so5extra* (2019.07.17)
+13. [Several aspects of integration with foreign multithreading libraries](https://eao197.blogspot.com/2023/10/progcsobjectizer-several-aspects-of.html) -- *Several notes about integration of SObjectizer with other libraries that use multi-threading* (2023.10.26)
 
 Marco Arena's series "SObjectizer Tales":
 
