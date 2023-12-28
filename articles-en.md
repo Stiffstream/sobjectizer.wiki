@@ -40,4 +40,5 @@ Marco Arena's series "SObjectizer Tales":
 10. [Splitting work](https://marcoarena.wordpress.com/2023/12/07/sobjectizer-tales-9/") (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-9-splitting-work-40l7)).
 11. [Handling GUI from main](https://marcoarena.wordpress.com/2023/12/14/sobjectizer-tales-10) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-10-handling-gui-from-main-3en4)).
 12. [Interlude: testing](https://marcoarena.wordpress.com/2023/12/21/sobjectizer-tales-11/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-11-interlude-testing-1jem)).
+13. [Receiving commands from the network](https://marcoarena.wordpress.com/2023/12/28/sobjectizer-tales-12/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-12-receiving-commands-from-the-network-1cka)).
 
