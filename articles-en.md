@@ -45,4 +45,5 @@ Marco Arena's series "SObjectizer Tales":
 14. [Routing images across the network](https://marcoarena.wordpress.com/2024/01/04/sobjectizer-tales-13/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-13-routing-images-across-the-network-1joa)).
 15. [Triggering agent shutdown](https://marcoarena.wordpress.com/2024/01/11/sobjectizer-tales-14/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-14-triggering-agent-shutdown-2j50)).
 16. [Monitoring disconnections](https://marcoarena.wordpress.com/2024/01/18/sobjectizer-tales-15/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-15-monitoring-disconnections-100g)).
+17. [Interrupting work](https://marcoarena.wordpress.com/2024/01/25/sobjectizer-tales-16/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-16-interrupting-work-ana)).
 
