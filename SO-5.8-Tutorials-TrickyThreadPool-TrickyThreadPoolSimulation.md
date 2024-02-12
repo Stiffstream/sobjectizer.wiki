@@ -101,6 +101,11 @@ class tricky_dispatcher_t
       : public so_5::disp_binder_t
       , public so_5::event_queue_t {
 
+   class rundown_latch_t {...};
+
+   // A kind of std::lock_guard, but for rundown_latch_t.
+   class auto_acquire_release_rundown_latch_t {...};
+
    // Type of container for worker threads.
    using thread_pool_t = std::vector<std::thread>;
 
@@ -112,6 +117,18 @@ class tricky_dispatcher_t
    // The pool of worker threads for that dispatcher.
    thread_pool_t work_threads_;
 
+   // Synchronization objects required for thread management.
+   //
+   // This one is for starting worker threads.
+   // The leader thread should wait while all workers are created.
+   rundown_latch_t launch_room_;
+   // This one is for handling evt_start,
+   // All workers (except the leader) have to wait while evt_start completed.
+   rundown_latch_t start_room_;
+   // This on is for handling evt_finish.
+   // The leader thread has to wait while all workers complete their work.
+   rundown_latch_t finish_room_;
+
    static const std::type_index init_device_type;
    static const std::type_index reinit_device_type;
    ...
@@ -122,7 +139,8 @@ const std::type_index tricky_dispatcher_t::init_device_type =
 const std::type_index tricky_dispatcher_t::reinit_device_type =
       typeid(so_5::mutable_msg<a_device_manager_t::reinit_device_t>);
 ```
-Here we can see two mchain that will be used as message queues and a container for worker threads. That is almost all that is necessary for our dispatcher.
+
+Here we can see three mchain that will be used as message queues and a container for worker threads. That is almost all that is necessary for our dispatcher.
 
 There is no need to have two containers for two types of worker threads: we can store all threads in just one container for simplicity. The first part of that container will be occupied by threads of the first type, and the second part -- by threads of the second type. The presence of just one container simplified the procedure of dispatcher's shutdown:
 ```cpp
@@ -152,6 +170,7 @@ We'll see the usage of those mchains bellow when the implementation of worker th
 ## The start and stop of the dispatcher
 
 An instance of our tricky dispatcher is automatically started in the constructor and stopped in the destructor:
+
 ```cpp
 // The constructor that starts all worker threads.
 tricky_dispatcher_t(
@@ -159,18 +178,26 @@ tricky_dispatcher_t(
       so_5::environment_t & env,
       // The size of the thread pool.
       unsigned pool_size)
-      :  init_reinit_ch_{so_5::create_mchain(env)}
-      ,  other_demands_ch_{so_5::create_mchain(env)} {
+      :  start_finish_ch_{
+            so_5::create_mchain(env,
+                  2u, // Just evt_start and evt_finish.
+                  so_5::mchain_props::memory_usage_t::preallocated,
+                  so_5::mchain_props::overflow_reaction_t::abort_app)
+         }
+      ,  init_reinit_ch_{so_5::create_mchain(env)}
+      ,  other_demands_ch_{so_5::create_mchain(env)}
+{
    const auto [first_type_count, second_type_count] =
          calculate_pools_sizes(pool_size);
 
    launch_work_threads(first_type_count, second_type_count);
 }
-~tricky_dispatcher_t() noexcept {
+~tricky_dispatcher_t() noexcept override {
    // All worker threads should be stopped.
    shutdown_work_threads();
 }
 ```
+
 It means that a tricky dispatcher starts as soon as we created it. And will be stopped automatically when all agents bound to it will be destroyed (aka deregistered from SObjectizer). All the standard dispatchers in SObjectizer-5.8 work that way.
 
 ## The implementation of worker threads
