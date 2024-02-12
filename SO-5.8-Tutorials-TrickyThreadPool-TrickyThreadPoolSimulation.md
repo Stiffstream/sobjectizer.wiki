@@ -163,7 +163,7 @@ void shutdown_work_threads() noexcept {
 
 There are three mchains in `tricky_dispatcher_t` class. Two of them are used as message queues. But the first one, `init_reinit_ch_` will hold only messages of types `init_device_t` or `reinit_device_t`. The second, `other_demands_ch_` will hold messages of any other types.
 
-Yet another mchain, `start_finish_ch_`, is necessary to handle evt_start and evt_demands. We'll talk about such demands below.
+Yet another mchain, `start_finish_ch_`, is necessary to handle `evt_start` and `evt_finish` demands. We'll talk about such demands below.
 
 We'll see the usage of those mchains bellow when the implementation of worker threads will be discussed.
 
