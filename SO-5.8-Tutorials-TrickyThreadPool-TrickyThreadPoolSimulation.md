@@ -105,6 +105,7 @@ class tricky_dispatcher_t
    using thread_pool_t = std::vector<std::thread>;
 
    // Channels to be used as event-queues.
+   so_5::mchain_t start_finish_ch_;
    so_5::mchain_t init_reinit_ch_;
    so_5::mchain_t other_demands_ch_;
 
@@ -127,7 +128,8 @@ There is no need to have two containers for two types of worker threads: we can 
 ```cpp
 // Helper method for shutdown and join all threads.
 void shutdown_work_threads() noexcept {
-   // Both channels should be closed first.
+   // All channels should be closed first.
+   so_5::close_drop_content(so_5::terminate_if_throws, start_finish_ch_);
    so_5::close_drop_content(so_5::terminate_if_throws, init_reinit_ch_);
    so_5::close_drop_content(so_5::terminate_if_throws, other_demands_ch_);
 
@@ -141,7 +143,9 @@ void shutdown_work_threads() noexcept {
 ```
 ### A couple of words about mchains
 
-There are two mchains in `tricky_dispatcher_t` class. Both of them are used as message queues. But the first one, `init_reinit_ch_` will hold only messages of types `init_device_t` or `reinit_device_t`. The second, `other_demands_ch_` will hold messages of any other types.
+There are three mchains in `tricky_dispatcher_t` class. Two of them are used as message queues. But the first one, `init_reinit_ch_` will hold only messages of types `init_device_t` or `reinit_device_t`. The second, `other_demands_ch_` will hold messages of any other types.
+
+Yet another mchain, `start_finish_ch_`, is necessary to handle evt_start and evt_demands. We'll talk about such demands below.
 
 We'll see the usage of those mchains bellow when the implementation of worker threads will be discussed.
 
@@ -206,49 +210,108 @@ To make the picture full it is necessary to show `launch_work_threads` method. T
 void launch_work_threads(
       unsigned first_type_threads_count,
       unsigned second_type_threads_count) {
-   work_threads_.reserve(first_type_threads_count + second_type_threads_count);
-   try {
-      for(auto i = 0u; i < first_type_threads_count; ++i)
-         work_threads_.emplace_back([this]{ first_type_thread_body(); });
+  work_threads_.reserve(first_type_threads_count + second_type_threads_count);
+  try {
+     // The leader has to be suspended until all workers will be created.
+     auto_acquire_release_rundown_latch_t launch_room_changer{launch_room_};
 
-      for(auto i = 0u; i < second_type_threads_count; ++i)
-         work_threads_.emplace_back([this]{ second_type_thread_body(); });
-   }
-   catch(...) {
-      shutdown_work_threads();
-      throw; // Rethrow an exception to be handled somewhere upper.
-   }
+     // Start the leader thread first.
+     work_threads_.emplace_back([this]{ leader_thread_body(); });
+
+     // Now we can launch all remaining workers.
+     for(auto i = 1u; i < first_type_threads_count; ++i)
+        work_threads_.emplace_back([this]{ first_type_thread_body(); });
+
+     for(auto i = 0u; i < second_type_threads_count; ++i)
+        work_threads_.emplace_back([this]{ second_type_thread_body(); });
+  }
+  catch(...) {
+     shutdown_work_threads();
+     throw; // Rethrow an exception to be handled somewhere upper.
+  }
 }
 ```
+
+Here we can see start of another thread type:
+
+```cpp
+ // Start the leader thread first.
+ work_threads_.emplace_back([this]{ leader_thread_body(); });
+```
+
+It's time to speak about `evt_start` and `evt_finish` demands and guarantees that have to be provided by a dispatcher.
+
+### Handling of evt_start/evt_finish demands
+
+There are two special demands that are sent to an agent by SObjectizer: `evt_start` (for calling `agent_t::so_evt_start`) and `evt_finish` (for calling `agent_t::so_evt_finish`). And a dispatcher has to provide the following guarantees related to `evt_start`/`finish demands`:
+
+* processing of `evt_start` must to started and completed before processing of all other demands (it especially important for dispatches that can run agent's event handlers in parallel, like adv_thread_pool-dispatcher);
+* processing of the `evt_finish` must be started after the completion of all the previous requests for an agent;
+* the `evt_finish` must be the last demand processed for an agent.
+
+To fulfil such requirements the `tricky_dispatcher_t` uses a separate mchain for holding `evt_start` and `evt_finish` demands only. It also uses a special thread named `the leader thread`. It starts first and completes after all other worker thread. This thread receives and handles `evt_start` and `evt_finish` demands:
+
+```cpp
+// The body of the leader thread.
+void leader_thread_body() {
+   // We have to wait while all workers are created.
+   // NOTE: not all of them can start their work actually, but all
+   // std::thread objects should be created.
+   launch_room_.wait_then_close();
+
+   {
+      // We have to block all other threads until evt_start will be processed.
+      auto_acquire_release_rundown_latch_t start_room_changer{start_room_};
+      // Process evt_start.
+      so_5::receive(so_5::from(start_finish_ch_).handle_n(1),
+            exec_demand_handler);
+   }
+
+   // Now the leader can play the role of the first thread type.
+   first_type_thread_body();
+
+   // All worker should finish their work before processing of evt_finish.
+   finish_room_.wait_then_close();
+
+   // Process evt_finish.
+   so_5::receive(so_5::from(start_finish_ch_).handle_n(1),
+         exec_demand_handler);
+}
+```
+
+After handling of `evt_start` and before receiving `evt_finish` it plays the role of the first thread type.
 
 ## The implementation of event_queue_t interface
 
 To implement `event_queue_t` interface we have to define three methods (since v.5.8.0, previous versions require just one): `push()`, `push_evt_start`, and `push_evt_finish`. In our tricky dispatcher these methods look the following way:
 ```cpp
-   // Implementation of the methods inherited from event_queue.
-   void push(so_5::execution_demand_t demand) override {
-      if(init_device_type == demand.m_msg_type ||
-            reinit_device_type == demand.m_msg_type) {
-         // That demand should go to a separate queue.
-         so_5::send<so_5::execution_demand_t>(init_reinit_ch_, std::move(demand));
-      }
-      else {
-         // That demand should go to the common queue.
-         so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
-      }
+// Implementation of the methods inherited from event_queue.
+void push(so_5::execution_demand_t demand) override {
+   if(init_device_type == demand.m_msg_type ||
+         reinit_device_type == demand.m_msg_type) {
+      // That demand should go to a separate queue.
+      so_5::send<so_5::execution_demand_t>(init_reinit_ch_, std::move(demand));
    }
-
-   void push_evt_start(so_5::execution_demand_t demand) override {
-      // There is no need to check the type of the demand.
+   else {
+      // That demand should go to the common queue.
       so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
    }
+}
 
-   // NOTE: don't care about exception, if the demand can't be stored
-   // into the queue the application has to be aborted anyway.
-   void push_evt_finish(so_5::execution_demand_t demand) noexcept override {
-      // There is no need to check the type of the demand.
-      so_5::send<so_5::execution_demand_t>(other_demands_ch_, std::move(demand));
-   }
+void push_evt_start(so_5::execution_demand_t demand) override {
+   so_5::send<so_5::execution_demand_t>(start_finish_ch_, std::move(demand));
+}
+
+// NOTE: don't care about exception, if the demand can't be stored
+// into the queue the application has to be aborted anyway.
+void push_evt_finish(so_5::execution_demand_t demand) noexcept override {
+   // Chains for "ordinary" messages has to be closed.
+   so_5::close_retain_content(so_5::terminate_if_throws, init_reinit_ch_);
+   so_5::close_retain_content(so_5::terminate_if_throws, other_demands_ch_);
+
+   // Now we can store the evt_finish demand in the special chain.
+   so_5::send<so_5::execution_demand_t>(start_finish_ch_, std::move(demand));
+}
 ```
 
 The logic of the `push` method is very simple: if the message to be stored has type `init_device_t` or `reinit_device_t` then it's going to `init_reinit_ch_` channel. Otherwise, it's going to `other_demands_ch_`.
@@ -258,12 +321,6 @@ There are two things related to SObjectizer's specifics. The first one is the us
 The second thing is the representation of the type of message as `std::type_index`. SObjectizer uses RTTI for type dectection of message type and the corresponding value of `std::type_index` is stored in `execution_demand_t`. This is why there are static members `init_device_type` and `reinit_device_type` in the `tricky_dispatcher_t` class: they allow to check the type of message to be stored.
 
 **NOTE.** SObjectizer can't recover if `push_evt_finish` method throws, that is why it's declared as `noexcept`. But noexcept guarantee can't be provided in such an implementation, because `so_5::send` can throw. We don't care about the consequences, it's better to terminate the whole application if `so_5::send` throws in `push_evt_finish`.
-
-### A note about special evt_start and evt_finish demands
-
-The `push_evt_start` method of `event_queue_t` enqueues a special evt_start event for an agent. This event must be the first event delivered to the agent. It is very important if a custom dispatcher implements some kind of event prioritization or uses different queues for different types of messages. In this example we don't care about the priority of evt_start event because only one agent is bound to the dispatcher and this agent starts all its operation in `so_evt_start`, so there is no way to send something to the agent before evt_start.
-
-The `push_evt_finish` method of `event_queue_t` enqueues a special evt_finish event for an agent. This event must be the last event ever delivered to the agent. The implementation shown doesn't take care of it: teoretically it's possible that evt_finish for the agent will be extracted and processed by `second_type_thread_body` before `init_reinit_ch_` becomes empty and this may lead to a case when `init_device_t` or `reinit_device_t` will be delivered to the agent after completion of `so_evt_finish`. This issue wasn't addressed in the current implementation to keep the code as simple and compact as possible (please note that it's just a demo, not a battle-tested code).
 
 ## The implementation of disp_binder_t interface
 
