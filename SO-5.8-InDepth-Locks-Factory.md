@@ -93,7 +93,7 @@ so_5::launch( []( so_5::environment_t & env ) { ... },
   } );
 ```
 
-At mentioned above the combined_lock_factory is still used by default. Default waiting time for busy waiting is specified by `default_combined_lock_waiting_time()` function. In v.5.5.10 it is one millisecond. It is possible to set different waiting time by using `combined_lock_factory(duration)` function:
+As mentioned above the combined_lock_factory is still used by default. Default waiting time for busy waiting is specified by `default_combined_lock_waiting_time()` function. In v.5.5.10 it is one millisecond. It is possible to set different waiting time by using `combined_lock_factory(duration)` function:
 
 ```cpp
 auto one_thread_disp = so_5::disp::one_thread::make_dispatcher(
@@ -109,11 +109,11 @@ auto one_thread_disp = so_5::disp::one_thread::make_dispatcher(
 
 # Default Locks Factory
 
-Before version 5.5.18 it was possible to replace combined_lock_factory with simple_lock_factory only for one separate dispatcher. That is when creating dispatcher in its queue_traits simple_lock_factory is selected. Which was uncomfortable if the application created more than one dispatcher (or even more than ten): one had to remember to configure the queue_traits for each of them.
+Before version 5.5.18 it was possible to replace combined_lock_factory with simple_lock_factory only for one separate dispatcher. This was uncomfortable if the application creates more than one dispatcher: one had to remember to configure the queue_traits for each of them.
 
 Even worse if the application uses ready-made library of agents inside of which its own dispatcher instances are created. Likely this library doesn’t provide an opportunity to configure queue_traits for its own dispatchers but uses the default parameters of queue_traits, i.e. combined_lock_factory will be used.
 
-In version 5.5.18 this defect was fixed by adding the feature to set the default lock_factories for the whole SObjectizer Environment. That is if all application’s dispatchers in their queues should use only simple_lock_factory by default this can be configured via environment_params_t since version 5.5.18. For example:
+In version 5.5.18 this defect was fixed by adding a feature to set the default lock_factories for the whole SObjectizer Environment. For example, if all application’s dispatchers should use only simple_lock_factory by default this can be configured via environment_params_t:
 
 ```cpp
 so_5::launch( []( so_5::environment_t & env ) {
@@ -127,7 +127,7 @@ so_5::launch( []( so_5::environment_t & env ) {
    } );
 ```
 
-After that for dispatcher creation the following scenario is used:
+So since v.5.5.18 the following scenario is used during dispatcher creation:
 
 1. If the developer set the specific lock_factory in queue_traits for dispatcher then this dispatcher will use the specified lock_factory. Global parameters of SObjectizer Environment are ignored.
 2. Otherwise the lock_factory from SObjectizer Environment parameters will be used. In the example above it is simple_lock_factory.
@@ -135,4 +135,3 @@ After that for dispatcher creation the following scenario is used:
 Herewith the application doesn’t care where particular the dispatcher is created: in the application code or in the third-party library. If the lock_factory is not set explicitly when creating dispatcher then the lock_factory will be used by default.
 
 If the developer didn’t set queue_locks_defaults_manager explicitly during SObjectizer Environment start then combined_lock_factory will be used by default.
-
