@@ -1,6 +1,7 @@
 Table of Contents
 =================
 
+   * [Table of Contents](#table-of-contents)
    * [Introduction](#introduction)
       * [What Is A Dispatcher?](#what-is-a-dispatcher)
       * [Why Do We Need Dispatchers?](#why-do-we-need-dispatchers)
@@ -14,13 +15,14 @@ Table of Contents
       * [active_obj Dispatcher](#active_obj-dispatcher)
       * [active_group Dispatcher](#active_group-dispatcher)
       * [thread_pool Dispatcher](#thread_pool-dispatcher)
+         * [next_thread_wakeup_threshold Parameter](#next_thread_wakeup_threshold-parameter)
       * [nef_thread_pool Dispatcher](#nef_thread_pool-dispatcher)
       * [adv_thread_pool Dispatcher](#adv_thread_pool-dispatcher)
       * [prio_one_thread::strictly_ordered Dispatcher](#prio_one_threadstrictly_ordered-dispatcher)
       * [prio_one_thread::quoted_round_robin Dispatcher](#prio_one_threadquoted_round_robin-dispatcher)
       * [prio_dedicated_threads::one_per_prio Dispatcher](#prio_dedicated_threadsone_per_prio-dispatcher)
    * [Queue Locks](#queue-locks)
-
+   
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
 # Introduction
@@ -453,6 +455,72 @@ void init( so_5::environment_t & env )
 }
 ```
 
+### next_thread_wakeup_threshold Parameter
+
+Until v.5.5.16 thread-pool dispatchers (`thread_pool` and `adv_thread_pool`) used very simple working scheme: when new message was stored in demand queue and there was some sleeping worker thread, this sleeping thread was awakened. This scheme works well if message processing is a long action. In that case the cost of wakening of sleeping thread is much lower than cost of message processing.
+
+But there could be scenarios where message processing is very quick and cheep. In such cases it can be more efficient not to wake up a sleeping working thread but allow to hold a message in demand queue for some time. Lets see small example:
+
+```cpp
+using namespace so_5;
+// The first agent in message handling chain. Does parameters checking.
+class params_checker final : public agent_t
+{
+    const mbox_t m_next;
+public :
+    params_checker(context_t ctx, mbox_t next) : agent_t{std::move(ctx)}, m_next{std::move(next)}
+    {
+        so_subscribe_self().event([this](const initial_request & r) {
+            if(valid_request(r))
+                // Send request to the next stage.
+                send<checked_request>(m_next, r);
+        });
+        ...
+    }
+    ...
+};
+// Next agent in message handling chain. Does some parameters transformation.
+class params_transformer final : public agent_t
+{
+    const mbox_t m_next;
+public :
+    params_transformer(context_t ctx, mbox_t next) : agent_t{std::move(ctx)}, m_next{std::move(next)}
+    {
+        so_subscribe_self().event([this](const checked_request & r) {
+            send<transformed_request>(m_next, transform(r));
+        });
+        ...
+    }
+    ...
+};
+```
+
+Suppose that `params_checker` and `params_transformer` are part of one coop and are bound to a `thread_pool` dispatcher. When `params_checker` sends `checked_request` message to `params_transformer` it might be better to keep this message in demand queue for some time and handle in on the same working thread after return from `params_checkers` event handler.
+
+Since v.5.5.16 there is such parameter as `next_thread_wakeup_threshold` for SObjectizer's thread pool dispatchers.
+
+This parameter holds a value of demand queue size. When actual demand queue size of dispatcher becomes greater than `next_thread_wakeup_threshold` then a sleeping working thread will be woken up (if there is any sleeping thread for the dispatcher).
+
+By default `next_thread_wakeup_threshold` is 0, but this value can be changed. For example:
+
+```cpp
+using namespace so_5;
+using namespace so_5::disp::thread_pool;
+environment_t & env = ...;
+auto disp = make_dispatcher(
+    env,
+    "my-thread-pool",
+    disp_params_t{}
+        .thread_count( 16 )
+        .tune_queue_params(
+            []( queue_traits::queue_params_t & qp ) {
+                // A sleeping thread will be woken up if there are 3 or more
+                // demands in the dispatcher's demands queue.
+                qp.next_thread_wakeup_threshold( 2 );
+            } )
+);
+```
+
 ## nef_thread_pool Dispatcher
 
 The nef_one_thread dispatcher is available since v.5.8.0. The nef_thread_pool dispatcher is similar to the old thread_pool dispatcher, but has several important differences:
@@ -488,6 +556,8 @@ void init( so_5::environment_t & env )
 ```
 
 **Attention.** *This dispatcher doesn't guarantee that `so_evt_start` and `so_evt_finish` will be called on the same worker thread. It is possible that `so_evt_start` is called on one thread, but `so_evt_finish` on another. This fact should be taken into account if it's necessary to run `so_evt_start`/`so_evt_finish` on the same thread.*
+
+*NOTE*. This dispatcher also supports `next_thread_wakeup_threshold` as the `thread_pool` dispatcher described above.
 
 ## adv_thread_pool Dispatcher
 
@@ -568,6 +638,8 @@ env.introduce_coop(
       ...
    } );
 ```
+
+*NOTE*. This dispatcher also supports `next_thread_wakeup_threshold` as the `thread_pool` dispatcher described above.
 
 ## prio_one_thread::strictly_ordered Dispatcher
 
