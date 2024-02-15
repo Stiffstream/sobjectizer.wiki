@@ -62,6 +62,7 @@ In-Depth serie:
 * [Custom Direct Mbox](SO-5.8-InDepth-Custom-Direct-Mbox)
 * [Message Sinks](SO-5.8-InDepth-Message-Sinks)
 * [Unique Subscribers Mbox](SO-5.8-InDepth-Unique-Subscribers-Mbox)
+* [Locks Factory](SO-5.8-InDepth-Locks-Factory)
 
 Experimental feature(s):
 
