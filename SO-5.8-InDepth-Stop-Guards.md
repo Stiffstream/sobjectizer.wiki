@@ -112,3 +112,45 @@ Method `so_5::stop_guard_t::stop()` shouldn't throw. It is because there is no w
 
 This is the main reason why `so_5::stop_guard_t::stop()` is marked as `noexcept`: it shouldn't throw. If there can be some exceptions inside user's stop_guard `stop()` method which do not prevent shutdown operation they must be caught and handled inside that `stop()` method. Otherwise the only way is to terminate the current application.
 
+### Several Registrations of the Same stop_guard
+
+SObjectizer permits registration of the same stop_guard several times. For example, this is not an error:
+
+```cpp
+class stop_guard_user final : public so_5::agent_t {
+  const so_5::stop_guard_shptr_t m_stop_guard;
+  ...
+public:
+  stop_guard_user(context_t ctx, so_5::stop_guard_shptr_t stop_guard)
+    : so_5::agent_t{std::move(ctx)}
+    , m_stop_guard{std::move(stop_guard)}
+  {}
+
+  void so_evt_start() override
+  {
+    so_environment().setup_stop_guard(m_stop_guard);
+    ...
+  }
+  ...
+};
+
+class my_stop_guard final : public so_5::stop_guard_t { ... };
+
+so_5::environment_t & env = ...;
+env.introduce_coop([](so_5::coop_t & coop) {
+  auto stop_guard = std::make_shared<my_stop_guard>(...);
+  // Create several agents and give them the same stop_guard.
+  coop.make_agent<stop_guard_user>(stop_guard);
+  coop.make_agent<stop_guard_user>(stop_guard);
+  coop.make_agent<stop_guard_user>(stop_guard);
+  ...
+});
+```
+The same instance of a stop_guard will be registered inside a SObjectizer Environment.
+
+This behavior is permitted (however, it's hard to provide a real-life example that shows such a use-case), but the following aspects have to be taken into account:
+
+* the `stop()` method will be called several times;
+* to remove stop_guard it's necessary to call `remove_stop_guard` as many times as `setup_stop_guard` was called.
+
+SObjectizer works with stop_guards very simple: it holds an ordered list of registered stop_guards and this list allows duplicates. So every `setup_stop_guard` just adds a pointer to that list, and every `remove_stop_guard` removes just one pointer. Because this list allows duplicates it's possible to add the same pointer several times and the `stop` method will be called for every pointer (so if there are several pointers to the same stop_guard, several calls of the `stop` method occur).
