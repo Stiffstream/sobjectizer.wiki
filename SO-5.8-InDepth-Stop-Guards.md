@@ -1,12 +1,14 @@
 Table of Contents
 =================
 
-   * [The Problem](#the-problem)
-   * [The Solution](#the-solution)
-      * [An Example](#an-example)
-      * [Some Technical Notes](#some-technical-notes)
-         * [Stop_guards Can't Be Installed If stop() Is Already Called](#stop_guards-cant-be-installed-if-stop-is-already-called)
-         * [Why stop_guard_t::stop() is noexcept?](#why-stop_guard_tstop-is-noexcept)
+* [Table of Contents](#table-of-contents)
+* [The Problem](#the-problem)
+* [The Solution](#the-solution)
+   * [An Example](#an-example)
+   * [Some Technical Notes](#some-technical-notes)
+      * [Stop_guards Can't Be Installed If stop() Is Already Called](#stop_guards-cant-be-installed-if-stop-is-already-called)
+      * [Why stop_guard_t::stop() is noexcept?](#why-stop_guard_tstop-is-noexcept)
+      * [Several Registrations of the Same stop_guard](#several-registrations-of-the-same-stop_guard)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
