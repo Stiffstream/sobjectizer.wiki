@@ -51,3 +51,4 @@ Marco Arena's series "SObjectizer Tales":
 * [19. Thread-safe handlers](https://marcoarena.wordpress.com/2024/02/15/sobjectizer-tales-19/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-19-thread-safe-handlers-2le1)).
 * [20. Performance, part 1](https://marcoarena.wordpress.com/2024/02/22/sobjectizer-tales-20/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-20-performance-part-1-4gla)).
 * [21. Performance, part 2](https://marcoarena.wordpress.com/2024/02/29/sobjectizer-tales-21/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-21-performance-part-2-24i2)).
+* [22. Performance, part 3](https://marcoarena.wordpress.com/2024/03/07/sobjectizer-tales-22/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-22-performance-part-3-24ng)).
