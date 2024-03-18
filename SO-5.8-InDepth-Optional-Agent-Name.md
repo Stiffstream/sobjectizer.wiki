@@ -34,7 +34,7 @@ public:
 Note that the `agent_t::so_agent_name()` method returns a special type `so_5::agent_identity_t` that can be seen as a synonym for:
 
 ```cpp
-std::variant<std::string_view, const so_5::agent_t>
+std::variant<std::string_view, const so_5::agent_t*>
 ```
 
 It means that if a name is specified for an agent in the constructor, then `so_5::agent_identity_t` will hold a `std::string_view` that references the name.
@@ -44,7 +44,7 @@ But if name is not specified, then `so_5::agent_identity_t` will hold just a poi
 The `so_5::agent_identity_t` has `to_string()` method that returns a `std::string` with the following value:
 
 * the name of the agent if a name is set for the agent. So if we specify "Alice" as the agent name, then a `std::string` with "Alice" value will be returned;
-* a string like "<noname:0000025A55B4B540>" will be returned if there is no name for the agent. This pseudo-name is constructed by SObjectizer by using the pointer to the agent.
+* a string like `<noname:0000025A55B4B540>` will be returned if there is no name for the agent. This pseudo-name is constructed by SObjectizer by using the pointer to the agent.
 
 So it's always safe to call `agent_identity_t::to_string()` or to print the value of `agent_identity_t` into a `std::ostream`, even if an agent has no actual name.
 
