@@ -84,3 +84,49 @@ catch(const my_exception & x) { // An exception from init-function will
 It means that in the synchronous mode an exception is intercepted in the context of a separate thread (where the init-function is called) and then transferred to the thread where the instance of `wrapped_env_t` is created. Then this exception is rethrown from the constructor of the `wrapped_env_t`.
 
 **ATTENTION.** Please note that the synchronous mode should be turned on explicitly by passing `so_5::wrapped_env_t::wait_init_completion` value as the first argument to a constructor of the `wrapped_env_t`. And the synchronous mode is supported only by constructors that accept an init-function.
+
+# A new type of subscription storage: flat-set based
+
+SObjectizer supports several type of containers for holding agents subscriptions: one is based on unsorted vector, another uses std::map, yet another uses std::unordered_map. There is also a combined type: one container is for small number of subscriptions and another for a big number.
+
+Version 5.8.2 adds another type: it uses a vector with ordered items (aka flat-set) and binary search for manipulation with subscriptions. This type of subscription storage may be more effective that map- or unordered_map-based storages in some cases.
+
+The new type of subscription storage can be specified via a new `so_5::flat_set_based_subscription_storage_factory()` function.
+
+There is also a [new section in the Wiki](SO-5.8-InDepth-Subscription-Storage) that describes subscription storages.
+
+# A possibility to set "global" subscription storage factory
+
+There is a new `default_subscription_storage_factory()` method in `so_5::environment_params_t` class. This method allows to specify a factory for subscription storage to be used by default:
+
+```cpp
+so_5::launch( [](so_5::environment_t & env) {...},
+  [](so_5::environment_params_t & params) {
+    params.default_subscription_storage_factory(
+      so_5::flat_set_based_subscription_storage_factory(32u) );
+  } );
+```
+
+# Optional name for an agent
+
+Version 5.8.2 adds a possibility to set a name for an agent:
+
+```cpp
+class my_agent final : public so_5::agent_t
+{
+public:
+    my_agent(context_t ctx, std::string_view name)
+        : so_5::agent_t{ ctx + name_for_agent(name) }
+    {}
+    ...
+};
+```
+
+This name can be obtained via a new `so_5::agent_t::so_agent_name()` method.
+
+There is also a [new section in the Wiki](SO-5.8-InDepth-Optional-Agent-Name) that describes optional agent names in more details.
+
+# A couple of new methods for so_5::stats::prefix_t and so_5::stats::suffix_t
+
+Methods `as_string_view()` have been added to `so_5::stats::prefix_t` and `so_5::stats::suffix_t` classes.
+
