@@ -1,3 +1,12 @@
+Table of Contents
+=================
+
+* [Synchronous mode for wrapped_env_t constructor](#synchronous-mode-for-wrapped_env_t-constructor)
+* [A new type of subscription storage: flat-set based](#a-new-type-of-subscription-storage-flat-set-based)
+* [A possibility to set "global" subscription storage factory](#a-possibility-to-set-global-subscription-storage-factory)
+* [Optional name for an agent](#optional-name-for-an-agent)
+* [A couple of new methods for so_5::stats::prefix_t and so_5::stats::suffix_t](#a-couple-of-new-methods-for-so_5statsprefix_t-and-so_5statssuffix_t)
+
 # Synchronous mode for wrapped_env_t constructor
 
 Version 5.8.2 allows to wait completion of init-function in the constructor of `so_5::wrapped_env_t`. This is called *synchronous-mode*.
