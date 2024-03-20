@@ -17,7 +17,7 @@ so_5::send<my_message>(target_mbox, ...); // (2)
 
 It's now guaranteed that code at point (1) completes before the execution of the code at point (2).
 
-There is also a [new section in the Wiki](SO-5.8-InDepth-Synchronous-WrappedEnv-Constructor.md) that provides more details about this feature.
+There is also a [new section in the Wiki](SO-5.8-InDepth-Synchronous-WrappedEnv-Constructor) that provides more details about this feature.
 
 # A new type of subscription storage: flat-set based
 
