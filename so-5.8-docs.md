@@ -8,7 +8,7 @@ The actual information about obtaining and building SObjectizer can be found in 
 
 # What's New?
 
-[v.5.8.1](v.5.8.1), [v.5.8.0](v.5.8.0)
+[v.5.8.2](v.5.8.2), [v.5.8.1](v.5.8.1), [v.5.8.0](v.5.8.0)
 
 # Tutorials
 
@@ -39,30 +39,33 @@ ByExample serie:
 In-Depth serie:
 
 * [Agent States](SO-5.8-InDepth-Agent-States)
-* [Cooperations Of Agents](SO-5.8-InDepth-Coops)
-* [Messages Of Arbitrary Types](SO-5.8-InDepth-User-Type-Msg)
-* [Message Holder](SO-5.8-InDepth-Message-Holder)
-* [Send Functions](SO-5.8-InDepth-Send-Functions)
-* [Timers](SO-5.8-InDepth-Timers)
-* [Mutable Messages](SO-5.8-InDepth-Mutable-Msg)
-* [Dispatchers](SO-5.8-InDepth-Dispatchers)
 * [Agents Priorities](SO-5.8-InDepth-Agent-Priorities)
-* [Exceptions](SO-5.8-InDepth-Exceptions)
-* [Message Chains](SO-5.8-InDepth-Message-Chains)
-* [Message Limits](SO-5.8-InDepth-Message-Limits)
+* [Cooperations Of Agents](SO-5.8-InDepth-Coops)
+* [Custom Direct Mbox](SO-5.8-InDepth-Custom-Direct-Mbox)
+* [Custom Worker Threads](SO-5.8-InDepth-Custom-Worker-Threads)
+* [Deadletter Handlers](SO-5.8-InDepth-Deadletter-Handlers)
+* [Dispatchers](SO-5.8-InDepth-Dispatchers)
+* [Enveloped Messages](SO-5.8-InDepth-Enveloped-Messages)
 * [Environment Infrastructures](SO-5.8-InDepth-Environment-Infrastructures)
-* [Run-Time Monitoring](SO-5.8-InDepth-Runtime-Monitoring)
+* [Event Queue Hooks](SO-5.8-InDepth-Event-Queue-Hooks)
+* [Exceptions](SO-5.8-InDepth-Exceptions)
+* [Locks Factory](SO-5.8-InDepth-Locks-Factory)
+* [Message Chains](SO-5.8-InDepth-Message-Chains)
 * [Message Delivery Filters](SO-5.8-InDepth-Delivery-Filters)
 * [Message Delivery Tracing](SO-5.8-InDepth-Message-Delivery-Tracing)
-* [Deadletter Handlers](SO-5.8-InDepth-Deadletter-Handlers)
-* [Enveloped Messages](SO-5.8-InDepth-Enveloped-Messages)
-* [Event Queue Hooks](SO-5.8-InDepth-Event-Queue-Hooks)
-* [Stop Guards](SO-5.8-InDepth-Stop-Guards)
-* [Custom Worker Threads](SO-5.8-InDepth-Custom-Worker-Threads)
-* [Custom Direct Mbox](SO-5.8-InDepth-Custom-Direct-Mbox)
+* [Message Holder](SO-5.8-InDepth-Message-Holder)
+* [Message Limits](SO-5.8-InDepth-Message-Limits)
 * [Message Sinks](SO-5.8-InDepth-Message-Sinks)
+* [Messages Of Arbitrary Types](SO-5.8-InDepth-User-Type-Msg)
+* [Mutable Messages](SO-5.8-InDepth-Mutable-Msg)
+* [Optional Agent Name](SO-5.8-InDepth-Optional-Agent-Name)
+* [Run-Time Monitoring](SO-5.8-InDepth-Runtime-Monitoring)
+* [Send Functions](SO-5.8-InDepth-Send-Functions)
+* [Stop Guards](SO-5.8-InDepth-Stop-Guards)
+* [Subscription Storage](SO-5.8-InDepth-Subscription-Storage)
+* [Synchronous Mode For wrapped_env_t Constructor](SO-5.8-InDepth-Synchronous-WrappedEnv-Constructor.md)
+* [Timers](SO-5.8-InDepth-Timers)
 * [Unique Subscribers Mbox](SO-5.8-InDepth-Unique-Subscribers-Mbox)
-* [Locks Factory](SO-5.8-InDepth-Locks-Factory)
 
 Experimental feature(s):
 
