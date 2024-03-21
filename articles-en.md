@@ -53,3 +53,4 @@ Marco Arena's series "SObjectizer Tales":
 * [21. Performance, part 2](https://marcoarena.wordpress.com/2024/02/29/sobjectizer-tales-21/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-21-performance-part-2-24i2)).
 * [22. Performance, part 3](https://marcoarena.wordpress.com/2024/03/07/sobjectizer-tales-22/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-22-performance-part-3-24ng)).
 * [23. Mutable messages](https://marcoarena.wordpress.com/2024/03/14/sobjectizer-tales-23/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-23-mutable-messages-2jnd)).
+* [24. Delivering messages at shutdown](https://marcoarena.wordpress.com/2024/03/21/sobjectizer-tales-24/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-24-delivering-messages-at-shutdown-3837)).
