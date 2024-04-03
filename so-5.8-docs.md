@@ -63,7 +63,7 @@ In-Depth serie:
 * [Send Functions](SO-5.8-InDepth-Send-Functions)
 * [Stop Guards](SO-5.8-InDepth-Stop-Guards)
 * [Subscription Storage](SO-5.8-InDepth-Subscription-Storage)
-* [Synchronous Mode For wrapped_env_t Constructor](SO-5.8-InDepth-Synchronous-WrappedEnv-Constructor.md)
+* [Synchronous Mode For wrapped_env_t Constructor](SO-5.8-InDepth-Synchronous-WrappedEnv-Constructor)
 * [Timers](SO-5.8-InDepth-Timers)
 * [Unique Subscribers Mbox](SO-5.8-InDepth-Unique-Subscribers-Mbox)
 
