@@ -56,3 +56,4 @@ Marco Arena's series "SObjectizer Tales":
 * [24. Delivering messages at shutdown](https://marcoarena.wordpress.com/2024/03/21/sobjectizer-tales-24/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-24-delivering-messages-at-shutdown-3837)).
 * [25. Runtime telemetry](https://marcoarena.wordpress.com/2024/03/28/sobjectizer-tales-25/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-25-runtime-telemetry-f81)).
 * [26. Dispatcher selection](https://marcoarena.wordpress.com/2024/04/04/sobjectizer-tales-26/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-26-dispatcher-selection-4i91)).
+* [27. Design ideas](https://marcoarena.wordpress.com/2024/04/11/sobjectizer-tales-27/) (mirror [on dev.to](https://dev.to/ilpropheta/sobjectizer-tales-27-design-ideas-2g74)).
