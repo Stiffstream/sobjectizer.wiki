@@ -22,8 +22,9 @@ SObjectizer's documentation is split into separate sections, each of them contai
 * [SObjectizer-5.7 Documentation](so-5.7-docs)
 * [SObjectizer-5.6 Documentation](so-5.6-docs)
 
-[SObjectizer's related articles/talks in English](articles-en)
 [Marco Arena's series "SObjectizer Tales"](Marco-Arena-SObjectizer-Tales-2023)
+
+[SObjectizer's related articles/talks in English](articles-en)
 
 [SObjectizer's related articles in Russian](articles-ru)
 
