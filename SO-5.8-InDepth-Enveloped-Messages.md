@@ -60,6 +60,7 @@ void make_and_send_envelope(
    so_5::message_ref_t what)
 {
    to->do_deliver_message(
+      so_5::message_delivery_mode_t::ordinary,
       msg_type,
       // Envelope instance.
       std::make_unique<my_envelope>(std::move(what)),
@@ -82,6 +83,7 @@ auto envelope = std::make_unique<my_envelope>(std::move(payload));
 
 // Send envelope with my_message inside.
 mbox->do_deliver_message(
+   so_5::message_delivery_mode_t::ordinary,
    so_5::message_payload_type<my_message>::subscription_type_index(),
    std::move(envelope),
    1u);
@@ -184,6 +186,7 @@ revocable_msg_id_t make_and_send(
          std::make_unique<Msg>(std::forward<Args>(args)...)));
    revocable_msg_id_t result{envelope};
    destination->do_deliver_message(
+      so_5::message_delivery_mode_t::ordinary,
       so_5::message_payload_type<Msg>::subscription_type_index(),
       envelope,
       1u);
