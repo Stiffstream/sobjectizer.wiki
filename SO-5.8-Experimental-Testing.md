@@ -106,7 +106,7 @@ When some event happens inside SObjectizer (like handling a message by an agent)
 
 There is a slight difference between activation and completion of scenario steps. Activation means that the next step becomes the current step. For example, we can have steps S1, S2 and S3. Activation of S1 leads to preactivation of S2. All new events will go to S2. Activation of S2 leads to preactivation of S3 and all new events will go to S3.
 
-Completion means that step completely finished its work after activation. A scenario can be completed successfully only when all steps were activated and completed.
+Completion means that step completely finished its work after activation. A scenario can be completed successfully only when all steps were activated.
 
 But why activation and completion are separate states of scenario step? Because sometimes completion can take some time and several steps can be activated while one step will be completed.
 
@@ -122,13 +122,11 @@ The problem is that Manager and Logger work on different contexts. It means that
 4. Manager switches its state.
 5. Manager completes handling of NewOrder (this completes the first step).
 
-It means that the first step requires more time for completion than the second step. And completion of scenario possible only after completion of the first step.
+It means that the first step requires more time for completion than the second step.
 
 There are obviously steps that do not require additional time for completion. Like in the example above with Logger and LogNewOrder. Those simple steps switch from `preactivated` to `completed` state directly.
 
 But more complex steps, like one with Manager agent, requires switching to `activated` state first. This allows preactivation of the next step. Then should be the switch from `activated` to `completed` state.
-
-And yet another time: a testing scenario completes only when all steps are activated and completed.
 
 # Step-by-Step Introduction By Examples
 
