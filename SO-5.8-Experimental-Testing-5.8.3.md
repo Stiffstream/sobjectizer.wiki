@@ -217,7 +217,7 @@ namespace tests = so_5::experimental::testing;
 
 using namespace std::chrono_literals;
 
-TEST_CASE( "manager_logger" )
+TEST_CASE( "just-reacts_to" )
 {
    tests::testing_env_t sobj;
 
@@ -914,3 +914,53 @@ Usage of `ignores` trigger requires more attention than the usage of `reacts_to`
 But there are cases when a message won't be delivered to an agent at all. For example, if an agent has no subscription to message yet. Or the message was rejected by a delivery filter. Or the message was rejected by overload protection mechanism (`limit_then_drop` for example).
 
 In such cases `ignores` trigger won't be activated because there won't be a delivery of a message to the receiver.
+
+# An Important Note On Completion Of Step And The Whole Scenario
+
+As mentioned earlier the scenario completes when all steps are activated.
+
+It means that the scenario doesn't wait for the completion of steps by default. So agents inside the testing environment can still work upon return from `run_for`.
+
+Usually it isn't a problem. But sometimes it can lead to mistakes. Usually it happens when we're trying to share some resources with a working agent. Something like:
+
+```cpp
+struct ack_for_value {
+    std::string * m_receiver;
+    ...
+};
+
+// Agent that reacts to ack_for_value.
+class my_agent final : public so_5::agent_t {
+    ...
+    void on_ask_for_value(const ask_for_value & msg) {
+        msg.m_receiver->assign("new-value");
+    }
+};
+...
+// Somewhere in a test case.
+my_agent * target = ...
+std::string value_receiver;
+
+sobj.scenario().define_step("ask_value")
+    .impact<ask_for_value>(*target, &value_receiver)
+    .when(*target & tests::reacts_to<ask_for_value());
+// No other steps.
+sobj.scenario().run_for(100ms);
+
+REQUIRE(tests::completed() == sobj.scenario().result());
+
+// OOPS!
+REQUIRE("new-value" == value_receiver);
+```
+
+The problem is that my_agent::on_ask_for_value may still work while we attempt to access `value_receiver` content. It's because the `"ask_value"` step activates when the agent receives a message but before the event-handler of the agent is called. It means that the scenario may complete its work before invocation of the agent's event-handler.
+
+If we want to wait completion of the agent event-handler before the completion of the scenario then we have to use `wait_event_handler_completion` modificator introduced in SO-5.8.3:
+
+```cpp
+sobj.scenario().define_step("ask_value")
+    .impact<ask_for_value>(*target, &value_receiver)
+    .when(*target & tests::reacts_to<ask_for_value()
+        & tests::wait_event_handler_completion());
+```
+
