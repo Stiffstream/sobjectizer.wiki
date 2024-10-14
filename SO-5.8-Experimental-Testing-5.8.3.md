@@ -423,7 +423,7 @@ sobj.scenario().define_step("my_step")
             & tests::inspect_msg("msg_value", [](const some_msg & msg) -> std::string {...}));
 ```
 
-Since SO-5.8.3 there is yet another iteresting possibility: if we want to inspect the value of a `log_new_order` message then we don't need an instance of a logger agent. We can just use a mbox:
+Since SO-5.8.3 there is yet another iteresting possibility: if we want to inspect the value of a `log_new_order` message then we don't need an instance of the logger agent. We can just use a mbox:
 
 ```cpp
 TEST_CASE( "receives-plus-inspect_msg" )
@@ -682,6 +682,8 @@ The next difference is the presence of `ignores` trigger:
 
 This triggers will be activated when a message of type `msg_put` will be sent to Fork agent and will be ignored (rejected) by the agent. It can be seen as opposite to `reacts_to` trigger. 
 
+Please note that since SO-5.8.3 the `ignores` trigger can be used with `inspect_msg` modificator.
+
 And yet another difference with test cases described above is `when_all` used to trigger some scenario steps:
 
 ```cpp
@@ -915,7 +917,7 @@ But there are cases when a message won't be delivered to an agent at all. For ex
 
 In such cases `ignores` trigger won't be activated because there won't be a delivery of a message to the receiver.
 
-# An Important Note On Completion Of Step And The Whole Scenario
+# An Important Note On Completion Of A Step And The Whole Scenario
 
 As mentioned earlier the scenario completes when all steps are activated.
 
