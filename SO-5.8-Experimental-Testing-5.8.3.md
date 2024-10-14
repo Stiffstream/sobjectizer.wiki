@@ -1,7 +1,6 @@
 Table of Contents
 =================
 
-* [Table of Contents](#table-of-contents)
 * [Introduction](#introduction)
 * [An Experimental Support For Unit-testing Of Agents](#an-experimental-support-for-unit-testing-of-agents)
    * [Design Goals](#design-goals)
