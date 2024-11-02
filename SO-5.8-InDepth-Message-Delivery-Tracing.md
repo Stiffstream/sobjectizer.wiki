@@ -1,24 +1,26 @@
 Table of Contents
-=================
+==============
 
-   * [What Is It?](#what-is-it)
-   * [Purpose](#purpose)
-   * [Usage](#usage)
-   * [Features](#features)
-   * [How To Read Tracing Data](#how-to-read-tracing-data)
-      * [Common Cases](#common-cases)
-      * [More Special Cases](#more-special-cases)
-         * [Absence of Subscribers](#absence-of-subscribers)
-         * [Rejection of a Message](#rejection-of-a-message)
-         * [Overlimit Reactions](#overlimit-reactions)
-         * [Changing Agent's State](#changing-agents-state)
-   * [Writing Own Tracer](#writing-own-tracer)
-   * [Delivery Tracing Filter](#delivery-tracing-filter)
-      * [A Role of Delivery Tracing Filter](#a-role-of-delivery-tracing-filter)
-      * [Possibility to Change Filters After Start of SObjectizer's Environment](#possibility-to-change-filters-after-start-of-sobjectizers-environment)
-      * [How to Create Own Filter](#how-to-create-own-filter)
-         * [Examples of Own Filters](#examples-of-own-filters)
-         * [A Few Words About trace_data_t](#a-few-words-about-trace_data_t)
+* [What Is It?](#what-is-it)
+* [Purpose](#purpose)
+* [Usage](#usage)
+* [Features](#features)
+* [How To Read Tracing Data](#how-to-read-tracing-data)
+   * [Common Cases](#common-cases)
+   * [More Special Cases](#more-special-cases)
+      * [Absence of Subscribers](#absence-of-subscribers)
+      * [Rejection of a Message](#rejection-of-a-message)
+      * [Overlimit Reactions](#overlimit-reactions)
+      * [Changing Agent's State](#changing-agents-state)
+* [Writing Own Tracer](#writing-own-tracer)
+* [Delivery Tracing Filter](#delivery-tracing-filter)
+   * [A Role of Delivery Tracing Filter](#a-role-of-delivery-tracing-filter)
+   * [Possibility to Change Filters After Start of SObjectizer's Environment](#possibility-to-change-filters-after-start-of-sobjectizers-environment)
+   * [Ready to Use Individual Trace Filter](#ready-to-use-individual-trace-filter)
+   * [How to Create Own Filter](#how-to-create-own-filter)
+      * [Examples of Own Filters](#examples-of-own-filters)
+      * [A Few Words About trace_data_t](#a-few-words-about-trace_data_t)
+
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -81,16 +83,12 @@ The first line from output to review is:
 
     [tid=3][mbox_id=4] deliver_message.push_to_queue
     [msg_type=N17a_state_swither_t16greeting_messageE]
-    [envelope_ptr=0x836440][payload_ptr=0x836450]
+    [envelope_ptr=0x836440]
     [overlimit_deep=1][agent_ptr=0x8379f0]
 
 This line tells about pushing a message to event queue inside deliver_message (short description is deliver_message.push_to_queue). This action takes place at the thread with ID 3 (tid=3). A message is sent to a message box with ID 4 (mbox_id=4). Message type is a_state_switcher_t::greeting_message (its mangled name is in tag msg_type).
 
-Tag with msg_ptr and payload_ptr values shows a pointer to message object and pointer to actual payload inside that object.
-
-This message is an instance of user-type message. It is delivered as an envelope of `so_5::user_type_message_t` type with an instance of greeting_message inside. Because of that, there are two tags with pointers.
-
-The first one is a pointer to message envelope (this tag is marked as envelope_ptr). The second one is a pointer to message payload, e.g. to greeting_message instance (this tag is marked as payload_ptr).
+Tag with envelope_ptr value shows a pointer to message object.
 
 Tag overlimit_deep shows deep of overlimit actions recursion. Value 1 tells that there is no such recursion and this is the first attempt of message delivery.
 
@@ -100,7 +98,7 @@ The next line to review is:
 
     [tid=2][agent_ptr=0x8379f0] demand_handler_on_message.find_handler
     [mbox_id=4][msg_type=N17a_state_swither_t16greeting_messageE]
-    [envelope_ptr=0x836440][payload_ptr=0x836450]
+    [envelope_ptr=0x836440]
     [state=<DEFAULT>][evt_handler=0x837fe8]
 
 This line tells about searching an event handler for a message.
@@ -111,7 +109,7 @@ A pointer to the agent is in tag agent_ptr. It is easy to see that this is the s
 
 The tags mbox_id shows ID of mbox from which the message has been received.
 
-Tags envelope_ptr and payload_ptr has the same meaning as described above.
+Tag envelope_ptr has the same meaning as described above.
 
 Tag state shows the name of the current state of the agent. The value "<DEFAULT>" means that the agent is in the default state.
 
@@ -124,7 +122,7 @@ The next line to review is:
     [signal]
     [overlimit_deep=1][agent_ptr=0x8379f0]
 
-This is a trace of deliver_message operation at the stage of pushing the message to an event queue of an agent-receiver. All tags have been described above but there is no envelope_ptr and payload_ptr tags, but there is a \[signal] tag. It is because a_state_switcher_t::change_state_signal is a signal. Signals are delivered without actual message objects. Because of that, there is no envelope and there is no payload.
+This is a trace of deliver_message operation at the stage of pushing the message to an event queue of an agent-receiver. All tags have been described above but there is no envelope_ptr tag, but there is a \[signal] tag. It is because a_state_switcher_t::change_state_signal is a signal. Signals are delivered without actual message objects. Because of that, there is no envelope.
 
 The next line to review is about searching the event handler for change_state_signal:
 
@@ -139,16 +137,16 @@ The next line to review is again about dispatching an instance of greeting_messa
 
     [tid=3][mbox_id=4] deliver_message.push_to_queue
     [msg_type=N17a_state_swither_t16greeting_messageE]
-    [envelope_ptr=0x836440][payload_ptr=0x836450]
+    [envelope_ptr=0x836440]
     [overlimit_deep=1][agent_ptr=0x8379f0]
 
-All tags are already described above. But it is necessary to note that pointers to the envelope and to the payload are the same as in the very first delivery attempt. It is because greeting_message is a periodic message. For periodic messages, the same message envelope is delivered again and again. 
+All tags are already described above. But it is necessary to note that pointers to the envelope are the same as in the very first delivery attempt. It is because greeting_message is a periodic message. For periodic messages, the same message envelope is delivered again and again. 
 
 The next line shows the case when event handler for a message is not found:
 
     [tid=2][agent_ptr=0x8379f0] demand_handler_on_message.find_handler 
     [mbox_id=4][msg_type=N17a_state_swither_t16greeting_messageE]
-    [envelope_ptr=0x836440][payload_ptr=0x836450]
+    [envelope_ptr=0x836440]
     [state=state_1][evt_handler=NONE]
 
 Tag state has value "state_1". It is the name of the current state of the agent. And tag evt_handler has value "NONE". That value means that there is no event handler for greeting_message in the state "state_1". Because of that, the message will be ignored.
@@ -163,19 +161,19 @@ In the case when there is no subscribers for a message the trace could look like
 
     [tid=6][mbox_id=4] deliver_message.no_subscribers
     [msg_type=6finish]
-    [envelope_ptr=0x1be3f90][signal]
+    [signal]
     [overlimit_deep=1]
 
 ### Rejection of a Message
 
-This line shows the case when a message is rejected by a subscriber:
+This line shows the case when a message is rejected by the subscriber:
 
     [tid=3][mbox_id=4] deliver_message.message_rejected
     [msg_type=N8a_test_t9dummy_msgE]
-    [envelope_ptr=0x5b80e0][payload_ptr=0x5b80ec]
+    [envelope_ptr=0x5b80e0]
     [overlimit_deep=1][agent_ptr=0x5b72d0]
 
-Message rejection occurs if a message is blocked by a delivery filter defined by a subscriber.
+Message rejection occurs if a message is blocked by a delivery filter defined by the subscriber.
 
 ### Overlimit Reactions
 
@@ -185,7 +183,7 @@ This is overlimit reaction of type 'abort the application':
 
     [tid=3][mbox_id=4] deliver_message.overlimit.abort
     [msg_type=N8a_test_t9dummy_msgE]
-    [envelope_ptr=0x7c9730][payload_ptr=0x7c973c]
+    [envelope_ptr=0x7c9730]
     [overlimit_deep=1][agent_ptr=0x7c98f0]
 
 This trace is done just before aborting the application.
@@ -194,7 +192,7 @@ This is overlimit reaction of type 'drop the message':
 
     [tid=3][mbox_id=4] deliver_message.overlimit.drop
     [msg_type=N8a_test_t9dummy_msgE]
-    [envelope_ptr=0x48a470][payload_ptr=0x48a47c]
+    [envelope_ptr=0x48a470]
     [overlimit_deep=1][agent_ptr=0x489f60]
 
 This is overlimit reaction of type 'redirect the message':
@@ -215,14 +213,14 @@ This is overlimit reaction of type 'transform the message':
 
     [tid=3][mbox_id=5] deliver_message.overlimit.transform 
     [msg_type=5hello][envelope_ptr=0x817e50]
-    [payload_ptr=0x817e5c][overlimit_deep=1][agent_ptr=0x818500] ==>
-    [mbox_id=4][msg_type=3bye][envelope_ptr=0x8165f0][payload_ptr=0x816600]
+    [overlimit_deep=1][agent_ptr=0x818500] ==>
+    [mbox_id=4][msg_type=3bye][envelope_ptr=0x8165f0]
 
-This line shows a transformation of message of type 'hello' from mbox with ID 5 to a message of type 'bye' which is redirected to mbox with ID 4 (information about the new message is in tags after separator '==>'). As result of that transformation there is the next line about dispatching the new message:
+This line shows a transformation of a message of type 'hello' from mbox with ID 5 to a message of type 'bye' which is redirected to mbox with ID 4 (information about the new message is in tags after separator '==>'). As result of that transformation there is the next line about dispatching the new message:
 
     [tid=3][mbox_id=4] deliver_message.push_to_queue 
     [msg_type=3bye]
-    [envelope_ptr=0x8165f0][payload_ptr=0x816600]
+    [envelope_ptr=0x8165f0]
     [overlimit_deep=2][agent_ptr=0x816ac0]
 
 Again a value of overlimit_deep tag shows that this is the next recursion level in overlimit processing of message delivery.
@@ -314,6 +312,38 @@ void some_agent::on_some_event() {
       so_5::msg_tracing::make_enable_all_filter());
    ...
 }
+```
+
+## Ready to Use Individual Trace Filter
+
+Since v.5.8.3 there is a individual trace filter that can be used out of the box. It allows to trace delivery of a single message or signal that is sent a special way.
+
+The first thing that a user has to do is to turn message delivery tracing on and set special individual trace filter:
+
+```cpp
+so_5::launch([](so_5::environment_t & env) {...},
+   [](so_5::environment_params_t & params) {
+      params.message_delivery_tracer(
+         so_5::msg_tracing::std_cout_tracer());
+      params.message_delivery_tracer_filter(
+         so_5::msg_tracing::make_individual_trace_filter());
+   });
+```
+
+Then a message/signal to be traced has to be sent this way:
+
+```cpp
+so_5::send< MsgToTrace >( so_5::msg_tracing::individual_trace(dest), ... /* Args for MsgToTrace */);
+```
+
+Actions related to this instance of MsgToTrace will be traced.
+
+The key point is the usage of `so_5::msg_tracing::individual_trace` function. It makes a special destination that is recognized by the trace filter.
+
+Please note that `so_5::msg_tracing::individual_trace` can be used for delayed and periodic messages too:
+
+```cpp
+so_5::send_delayed< MsgToTrace >( so_5::msg_tracing::individual_trace(dest), 150ms, ... /* Args for MsgToTrace */);
 ```
 
 ## How to Create Own Filter

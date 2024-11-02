@@ -1,26 +1,25 @@
 Table of Contents
 =================
 
-   * [Introduction](#introduction)
-   * [An Experimental Support For Unit-testing Of Agents](#an-experimental-support-for-unit-testing-of-agents)
-      * [Design Goals](#design-goals)
-         * [Independence From Testing Frameworks](#independence-from-testing-frameworks)
-         * [Testing Scenarios As The Main Approach](#testing-scenarios-as-the-main-approach)
-   * [A High-Level Description Of Testing Scenarios](#a-high-level-description-of-testing-scenarios)
-      * [Scenario Steps](#scenario-steps)
-   * [Step-by-Step Introduction By Examples](#step-by-step-introduction-by-examples)
-      * [Manager And Logger Example](#manager-and-logger-example)
-         * [Source Code Of Agents](#source-code-of-agents)
-         * [A Test Case For Manager/Logger](#a-test-case-for-managerlogger)
-      * [Pinger And Ponger Example](#pinger-and-ponger-example)
-         * [The Source Code Of Agents](#the-source-code-of-agents)
-         * [A Test Case For Pinger/Ponger](#a-test-case-for-pingerponger)
-      * [Dining Philosophers Example](#dining-philosophers-example)
-         * [A Test Case For Fork Agent](#a-test-case-for-fork-agent)
-         * [A Test Case For Philosopher Agent](#a-test-case-for-philosopher-agent)
-      * [An Important Note About ignores() Trigger](#an-important-note-about-ignores-trigger)
-
-Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
+* [Introduction](#introduction)
+* [An Experimental Support For Unit-testing Of Agents](#an-experimental-support-for-unit-testing-of-agents)
+   * [Design Goals](#design-goals)
+      * [Independence From Testing Frameworks](#independence-from-testing-frameworks)
+      * [Testing Scenarios As The Main Approach](#testing-scenarios-as-the-main-approach)
+* [A High-Level Description Of Testing Scenarios](#a-high-level-description-of-testing-scenarios)
+   * [Scenario Steps](#scenario-steps)
+* [Step-by-Step Introduction By Examples](#step-by-step-introduction-by-examples)
+   * [Manager And Logger Example](#manager-and-logger-example)
+      * [Source Code Of Agents](#source-code-of-agents)
+      * [A Test Case For Manager/Logger](#a-test-case-for-managerlogger)
+   * [Pinger And Ponger Example](#pinger-and-ponger-example)
+      * [The Source Code Of Agents](#the-source-code-of-agents)
+      * [A Test Case For Pinger/Ponger](#a-test-case-for-pingerponger)
+   * [Dining Philosophers Example](#dining-philosophers-example)
+      * [A Test Case For Fork Agent](#a-test-case-for-fork-agent)
+      * [A Test Case For Philosopher Agent](#a-test-case-for-philosopher-agent)
+   * [An Important Note About ignores() Trigger](#an-important-note-about-ignores-trigger)
+* [An Important Note On Completion Of A Step And The Whole Scenario](#an-important-note-on-completion-of-a-step-and-the-whole-scenario)
 
 # Introduction
 
@@ -217,7 +216,7 @@ namespace tests = so_5::experimental::testing;
 
 using namespace std::chrono_literals;
 
-TEST_CASE( "manager_logger" )
+TEST_CASE( "just-reacts_to" )
 {
    tests::testing_env_t sobj;
 
@@ -360,6 +359,121 @@ The last, fifth section is a check for results of testing scenario execution:
 First of all, we are checking the successful completion of the scenario.
 
 Then we check a stored state of the agent. This state was stored under the tag "manager" on step "order_received".
+
+Since SO-5.8.3 there is a possibility to inspect message received by an agent. An example above can be extended this way:
+
+```cpp
+TEST_CASE( "reacts_to-plus-inspect_msg" )
+{
+    tests::testing_env_t sobj;
+
+    const std::string manager_name{ "Chris" };
+    const std::string order_id{ "2024-10-11-0001" };
+
+    logger_t * logger{};
+    manager_t * manager{};
+    sobj.environment().introduce_coop(
+        so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
+        [&](so_5::coop_t & coop) {
+            logger = coop.make_agent< logger_t >();
+            manager = coop.make_agent< manager_t >(manager_name, logger->so_direct_mbox());
+        });
+
+    sobj.scenario().define_step("order_received")
+        .impact<manager_t::new_order>(*manager, order_id)
+        .when(*manager
+                & tests::reacts_to<manager_t::new_order>()
+                & tests::store_state_name("manager"));
+
+    sobj.scenario().define_step("order_logged")
+        .when(*logger
+                & tests::reacts_to<logger_t::log_new_order>()
+                & tests::inspect_msg("log_new_order",
+                    [&](const logger_t::log_new_order & msg) -> std::string {
+                        if(msg.m_manager != manager_name)
+                            return "manager_name mismatch, actual_value: " + msg.m_manager;
+                        if(msg.m_id != order_id)
+                            return "id mismatch, actual_value: " + msg.m_id;
+                        return "OK";
+                    })
+        );
+
+    sobj.scenario().run_for(100ms);
+
+    REQUIRE(tests::completed() == sobj.scenario().result());
+
+    REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
+    REQUIRE("OK" == sobj.scenario().stored_msg_inspection_result(
+            "order_logged", "log_new_order"));
+}
+```
+
+The step `order_logged` is extended: we add `inspect_msg` to `reacts_to` trigger. The `inspect_msg` specifies a lambda function to be called when the agent receives the message (but before an event handler of the agent is invoked). This lambda function has to return a `std::string` instance that will be stored inside the scenario for the step with specified tag name. In the case above it's `"log_new_order"` tag for `"order_logger"` step. This inspection result can then be obtained via `stored_msg_inspection_result` method (just like `stored_state_name` is used for store names of agent state).
+
+A message inspector can return arbitrary value, the testing scenario just stores it. The proper interpretation of this value is up to the user.
+
+Please note that `inspect_msg` can be used with mutable messages too. Something like:
+
+```cpp
+sobj.scenario().define_step("my_step")
+    .impact< so_5::mutable_msg<some_msg> >(*target_agent, ...)
+    .when(*target_agent
+            & tests::reacts_to< so_5::mutable_msg<some_msg> >()
+            & tests::inspect_msg("msg_value", [](const some_msg & msg) -> std::string {...}));
+```
+
+Since SO-5.8.3 there is yet another iteresting possibility: if we want to inspect the value of a `log_new_order` message then we don't need an instance of the logger agent. We can just use a mbox:
+
+```cpp
+TEST_CASE( "receives-plus-inspect_msg" )
+{
+    tests::testing_env_t sobj;
+
+    const std::string manager_name{ "Chris" };
+    const std::string order_id{ "2024-10-11-0001" };
+
+    const auto logger_mbox = sobj.environment().create_mbox();
+
+    manager_t * manager{};
+    sobj.environment().introduce_coop(
+        so_5::disp::active_obj::make_dispatcher(sobj.environment()).binder(),
+        [&](so_5::coop_t & coop) {
+            // No acual logger agent in the cooperation!
+            manager = coop.make_agent< manager_t >(manager_name, logger_mbox);
+        });
+
+    sobj.scenario().define_step("order_received")
+        .impact<manager_t::new_order>(*manager, order_id)
+        .when(*manager
+                & tests::reacts_to<manager_t::new_order>()
+                & tests::store_state_name("manager"));
+
+    sobj.scenario().define_step("log_new_order_sent")
+        .when(logger_mbox
+                & tests::receives<logger_t::log_new_order>()
+                & tests::inspect_msg("log_new_order",
+                    [&](const logger_t::log_new_order & msg) -> std::string {
+                        if(msg.m_manager != manager_name)
+                            return "manager_name mismatch, actual_value: " + msg.m_manager;
+                        if(msg.m_id != order_id)
+                            return "id mismatch, actual_value: " + msg.m_id;
+                        return "OK";
+                    })
+        );
+
+    sobj.scenario().run_for(100ms);
+
+    REQUIRE(tests::completed() == sobj.scenario().result());
+
+    REQUIRE("busy" == sobj.scenario().stored_state_name("order_received", "manager"));
+    REQUIRE("OK" == sobj.scenario().stored_msg_inspection_result(
+            "log_new_order_sent", "log_new_order"));
+}
+```
+
+The `receives` trigger is available since SO-5.8.3. It can be applied to mboxes and it allows to check arrival of a message into a specified mbox. It also can be combined with `inspect_msg` modificator.
+
+Please note that `receives` trigger can't be used with direct mboxes of agents.
 
 ## Pinger And Ponger Example
 
@@ -566,6 +680,8 @@ The next difference is the presence of `ignores` trigger:
 ```
 
 This triggers will be activated when a message of type `msg_put` will be sent to Fork agent and will be ignored (rejected) by the agent. It can be seen as opposite to `reacts_to` trigger. 
+
+Please note that since SO-5.8.3 the `ignores` trigger can be used with `inspect_msg` modificator.
 
 And yet another difference with test cases described above is `when_all` used to trigger some scenario steps:
 
@@ -799,3 +915,52 @@ Usage of `ignores` trigger requires more attention than the usage of `reacts_to`
 But there are cases when a message won't be delivered to an agent at all. For example, if an agent has no subscription to message yet. Or the message was rejected by a delivery filter. Or the message was rejected by overload protection mechanism (`limit_then_drop` for example).
 
 In such cases `ignores` trigger won't be activated because there won't be a delivery of a message to the receiver.
+
+# An Important Note On Completion Of A Step And The Whole Scenario
+
+As mentioned earlier the scenario completes when all steps are activated.
+
+It means that the scenario doesn't wait for the completion of steps by default. So agents inside the testing environment can still work upon return from `run_for`.
+
+Usually it isn't a problem. But sometimes it can lead to mistakes. Usually it happens when we're trying to share some resources with a working agent. Something like:
+
+```cpp
+struct ack_for_value {
+    std::string * m_receiver;
+    ...
+};
+
+// Agent that reacts to ack_for_value.
+class my_agent final : public so_5::agent_t {
+    ...
+    void on_ask_for_value(const ask_for_value & msg) {
+        msg.m_receiver->assign("new-value");
+    }
+};
+...
+// Somewhere in a test case.
+my_agent * target = ...
+std::string value_receiver;
+
+sobj.scenario().define_step("ask_value")
+    .impact<ask_for_value>(*target, &value_receiver)
+    .when(*target & tests::reacts_to<ask_for_value());
+// No other steps.
+sobj.scenario().run_for(100ms);
+
+REQUIRE(tests::completed() == sobj.scenario().result());
+
+// OOPS!
+REQUIRE("new-value" == value_receiver);
+```
+
+The problem is that my_agent::on_ask_for_value may still work while we attempt to access `value_receiver` content. It's because the `"ask_value"` step activates when the agent receives a message but before the event-handler of the agent is called. It means that the scenario may complete its work before invocation of the agent's event-handler.
+
+If we want to wait completion of the agent event-handler before the completion of the scenario then we have to use `wait_event_handler_completion` modificator introduced in SO-5.8.3:
+
+```cpp
+sobj.scenario().define_step("ask_value")
+    .impact<ask_for_value>(*target, &value_receiver)
+    .when(*target & tests::reacts_to<ask_for_value()
+        & tests::wait_event_handler_completion());
+```
