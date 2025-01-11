@@ -40,7 +40,7 @@ std::string shared_data; // An agent has to modify this object during message pr
 
 my_agent * agent_to_check = sobj.environment().introduce_coop(
     [&shared_data](so_5::coop_t & coop) {
-        // Agent will store a reference to shared_data and the use it.
+        // Agent will store a reference to shared_data and will use it later.
         return coop.make_agent<my_agent>(shared_data);
     });
     
