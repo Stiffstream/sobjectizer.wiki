@@ -8,7 +8,7 @@ The actual information about obtaining and building SObjectizer can be found in 
 
 # What's New?
 
-[v.5.8.3](v.5.8.3), [v.5.8.2](v.5.8.2), [v.5.8.1](v.5.8.1), [v.5.8.0](v.5.8.0)
+[v.5.8.4](v.5.8.4), [v.5.8.3](v.5.8.3), [v.5.8.2](v.5.8.2), [v.5.8.1](v.5.8.1), [v.5.8.0](v.5.8.0)
 
 # Tutorials
 
