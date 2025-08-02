@@ -652,8 +652,8 @@ Because of such a difference things become interesting if several out_ch are use
 ```cpp
 so_5::select(
   so_5::from_all().handle_n(1),
-  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {}),
-  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {}),
+  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {} ),
+  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {} ),
   receive_case( in_ch, [](int) {} ) );
 ```
 
@@ -686,11 +686,11 @@ It's necessary to use `on_close` and `stop_on` modificators for the `select` fun
 bool close_detected = false;
 so_5::select(
   so_5::from_all()
-    .handle_n(2)
-    .on_close([&close_detected](const so_5::mchain_t &) { close_detected = true; })
-    .stop_on([&close_detected]() { return close_detected; }),
-  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {}),
-  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {}),
+    .handle_n(2) // NOTE: require handling of 2 messages, not 1.
+    .on_close( [&close_detected](const so_5::mchain_t &) { close_detected = true; } )
+    .stop_on( [&close_detected]() { return close_detected; } ),
+  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {} ),
+  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {} ),
   receive_case( in_ch, [](int) {} ) );
 ```
 
