@@ -1,22 +1,25 @@
 Table of Contents
 =================
 
-   * [Purpose](#purpose)
-   * [More Details](#more-details)
-      * [Types of Mchains](#types-of-mchains)
-         * [More About Size-limited Mchain](#more-about-size-limited-mchain)
-            * [Size-Limited Mchains And Timers](#size-limited-mchains-and-timers)
-      * [How To Receive And Handle Messages From Mchain?](#how-to-receive-and-handle-messages-from-mchain)
-         * [Receive And Handle Messages From One Mchain](#receive-and-handle-messages-from-one-mchain)
-         * [Receive And Handle Messages From Several Mchains](#receive-and-handle-messages-from-several-mchains)
-      * [Sending Messages Via select() Function](#sending-messages-via-select-function)
-         * [Sending Messages To Several Chains](#sending-messages-to-several-chains)
-         * [Message Instance For send_case()](#message-instance-for-send_case)
-         * [The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()](#the-role-of-handle_n-handle_all-empty_timeout-and-other-modificators-for-select-with-send_case)
-      * [Message Handlers](#message-handlers)
-      * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
-      * [Mchains as Mboxes](#mchains-as-mboxes)
-      * [Non-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
+* [Table of Contents](#table-of-contents)
+* [Purpose](#purpose)
+* [More Details](#more-details)
+   * [Types of Mchains](#types-of-mchains)
+      * [More About Size-limited Mchain](#more-about-size-limited-mchain)
+         * [Size-Limited Mchains And Timers](#size-limited-mchains-and-timers)
+   * [How To Receive And Handle Messages From Mchain?](#how-to-receive-and-handle-messages-from-mchain)
+      * [Receive And Handle Messages From One Mchain](#receive-and-handle-messages-from-one-mchain)
+      * [Receive And Handle Messages From Several Mchains](#receive-and-handle-messages-from-several-mchains)
+   * [Sending Messages Via select() Function](#sending-messages-via-select-function)
+      * [Sending Messages To Several Chains](#sending-messages-to-several-chains)
+      * [Message Instance For send_case()](#message-instance-for-send_case)
+      * [The Role Of handle_n(), handle_all(), empty_timeout() And Other Modificators For select() With send_case()](#the-role-of-handle_n-handle_all-empty_timeout-and-other-modificators-for-select-with-send_case)
+      * [How Does Select Behave When A Chain Is Being Closed?](#how-does-select-behave-when-a-chain-is-being-closed)
+      * [How To Break The select() If One Chain Is Closed?](#how-to-break-the-select-if-one-chain-is-closed)
+   * [Message Handlers](#message-handlers)
+   * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
+   * [Mchains as Mboxes](#mchains-as-mboxes)
+   * [Non-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -600,6 +603,103 @@ select(from_all().handle_all().total_time(250ms),
    send_case(ch2, message_holder_t<SecondMessage>::make(...), []{...}),
    send_case(ch3, message_holder_t<ThirdMessage>::make(...), []{...}));
 ```
+
+### How Does Select Behave When A Chain Is Being Closed?
+
+Let's consider a case:
+
+```cpp
+so_5::select(
+  so_5::from_all().handle_n(1),
+  so_5::receive_case(in_ch, ...),
+  so_5::send_case(out_ch, ...));
+```
+
+What happens if one of in_ch/out_ch is closed?
+
+If in_ch is being closed then it won't affect the `select` call. The `select` completes only when `send_case` successfully sends the message or out_ch will be closed.
+
+But if out_ch is being closed then the `select` call will be completed as soon as closing of out_ch will be detected.
+
+It means that if you have a `select` with `receive_case` and `send_case` and want to break it then you have to close all chains participated in the 	`send_case` statements. Closing of incoming chains is not enough.
+
+This behavior could be non-intuitive at the first glance so let's discuss what happens here and what is the logic behind the `select`.
+
+The `select` can be seen as a loop with a complex exit condition. This condition is built from `select` modificators like `handle_n` and `total_time`.
+
+Inside this loop the `select` waits and handles various cases related to participating chains. For example, arrival of a new message to a chain in `receive_case`, or ability of a chain from a `send_case` to get an outgoing message, or closing of a chain and so on.
+
+After processing the detected case the `select` checks the exit condition and returns (e.g. break this case handling loop) if the condition is evaluated to `true`. If the condition is still `false` then the loop continues.
+
+In the example above the exit condition will be: "(one message is handled) OR (all chains are closed)".
+
+If in_ch is closed then this case is detected inside that loop and `select` will check the condition:
+
+* "one message is handled" -- no, that part gives `false`;
+* "all chains closed" -- no, that part gives `false`.
+
+So the whole exit condition is evaluated to `false` and the loop continues. That is why the `select` doesn't return after closing of in_ch.
+
+If out_ch is closed then this case is treated a bit differently because the out_ch participates in `send_case`. The closure of a chain from a `send_case` is seen by `select` not only as an ordinary "chain closed" case, but also as completion of the send operation. That increases the number of "handled" messages. Because of that the exit condition will be evaluated this way:
+
+* "one message is handled" -- yes, that part gives `true`
+* and the whole exit condition is evaluated to `true`.
+
+That is why closing out_ch in the example above leads to the completion of the `select`.
+
+Because of such a difference things become interesting if several out_ch are used in one `select`:
+
+```cpp
+so_5::select(
+  so_5::from_all().handle_n(1),
+  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {}),
+  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {}),
+  receive_case( in_ch, [](int) {} ) );
+```
+
+If we close any of out_ch/out_ch2 then select breaks. It's because the number of handled messages will be equal to 1.
+
+But if you specify `handle_n(2)` and close just one out_ch/out_ch2, then `select` will continue its work and will wait for a possibility to send a message to the remaining chain.
+
+Let's take a look at a `select` call with several `receive_case` and no `send_case`? For example:
+
+```cpp
+so_5::select(
+  so_5::from_all().handle_n(1),
+  receive_case( in_ch1, [](int) {} ),
+  receive_case( in_ch2, [](int) {} ),
+  receive_case( in_ch3, [](int) {} ));
+```
+
+What happens if the only one of the chains will be closed? For, example, in_ch2 is closed, but in_ch1 and in_ch3 remain open.
+
+Nothing. The `select` continues its work. It is because the exit condition will be evaluated that way:
+
+* "one message is handled" -- no, that part gives `false`;
+* "all chains closed" -- no, that part gives `false`.
+
+### How To Break The select() If One Chain Is Closed? 
+
+It's necessary to use `on_close` and `stop_on` modificators for the `select` function:
+
+```cpp
+bool close_detected = false;
+so_5::select(
+  so_5::from_all()
+    .handle_n(2)
+    .on_close([&close_detected](const so_5::mchain_t &) { close_detected = true; })
+    .stop_on([&close_detected]() { return close_detected; }),
+  send_case( out_ch, so_5::message_holder_t<int>::make(0), []() {}),
+  send_case( out_ch2, so_5::message_holder_t<int>::make(0), []() {}),
+  receive_case( in_ch, [](int) {} ) );
+```
+
+The `on_close` handle will be called when the `select` sees closure of one of the chains.
+
+The `stop_on` predicate (if defined) is added to the exit condition and `select` stops its work when this predicate returns `true`.
+
+**NOTE.** The `on_close` and `stop_on` can be used with the `receive` too.
+
 
 ## Message Handlers
 
