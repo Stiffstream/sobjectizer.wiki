@@ -661,7 +661,7 @@ If we close any of out_ch/out_ch2 then select breaks. It's because the number of
 
 But if you specify `handle_n(2)` and close just one out_ch/out_ch2, then `select` will continue its work and will wait for a possibility to send a message to the remaining chain.
 
-Let's take a look at a `select` call with several `receive_case` and no `send_case`? For example:
+Let's take a look at a `select` call with several `receive_case` and no `send_case`, for example:
 
 ```cpp
 so_5::select(
