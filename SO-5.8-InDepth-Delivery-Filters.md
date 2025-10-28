@@ -131,7 +131,7 @@ This approach could be a surprise for a developer if the developer thinks that d
 
 # Delivery filters and MPSC-mboxes and mutable messages
 
-Since v.5.7.4 SObjectizer supports delivery filters for MPSC-mboxes. At standard implementations of MPSC-mboxes from SObjectizer allows setting a delivery filter. So it's possible to write code like that (please note the use of `so_set_delivery_filter_for_mutable_msg`):
+Since v.5.7.4 SObjectizer supports delivery filters for MPSC-mboxes. All standard implementations of MPSC-mboxes from SObjectizer allows setting a delivery filter. So it's possible to write code like that (please note the use of `so_set_delivery_filter_for_mutable_msg`):
 
 ```c++
 void my_agent::so_define_agent()
