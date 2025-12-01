@@ -334,7 +334,7 @@ thread_pool/adv_thread_pool dispatchers create several data-sources:
 
 * with prefix like `disp/tp/<DISP-ID>` and suffix `so_5::stats::suffixes::disp_thread_count()`. It informs about working thread count for the dispatcher;
 * with prefix like `disp/tp/<DISP-ID>` and suffix `so_5::stats::suffixes::agent_count()`. It informs about the quantity of agents bound to that dispatcher;
-* two types of data-sources are created for every FIFO queue. If FIFO queue is created for a cooperation then the corresponding data-sources will have prefix like `disp/tp/<DISP-ID>/cq/<COOP>`. If FIFO queue is created for an individual agent then the corresponding data-sources will have prefix like `disp/tp/<DISP-ID>/aq/<AGENT-PTR>`. The suffix for those data-sources can be one of the following:
+* two types of data-sources are created for every FIFO queue. If FIFO queue is created for a cooperation then the corresponding data-sources will have prefix like `disp/tp/<DISP-ID>/cq/<COOP_ID>`. If FIFO queue is created for an individual agent then the corresponding data-sources will have prefix like `disp/tp/<DISP-ID>/aq/<AGENT-PTR>`. The suffix for those data-sources can be one of the following:
     * `so_5::stats::suffixes::agent_count()`. It informs quantity of agents bound to that event queue;
     * `so_5::stats::suffixes::work_thread_queue_size()`. It informs event queue length.
 
@@ -345,8 +345,8 @@ Example:
 ~~~~~~
 disp/tp/0x24974b0/threads.count: 4
 disp/tp/0x24974b0/agent.count: 5
-disp/tp/0x24974b0/cq/db_ops/agent.count: 5
-disp/tp/0x24974b0/cq/db_ops/demands.count: 9
+disp/tp/0x24974b0/cq/4/agent.count: 5
+disp/tp/0x24974b0/cq/4/demands.count: 9
 disp/tp/0x2499ab0/threads.count: 4
 disp/tp/0x2499ab0/agent.count: 5
 disp/tp/0x2499ab0/aq/0x2495670/agent.count: 1
@@ -361,8 +361,8 @@ disp/tp/0x2499ab0/aq/0x24962d0/agent.count: 1
 disp/tp/0x2499ab0/aq/0x24962d0/demands.count: 2
 disp/atp/0x24a3c10/threads.count: 4
 disp/atp/0x24a3c10/agent.count: 5
-disp/atp/0x24a3c10/cq/crypto_ops/agent.count: 5
-disp/atp/0x24a3c10/cq/crypto_ops/demands.count: 15
+disp/atp/0x24a3c10/cq/5/agent.count: 5
+disp/atp/0x24a3c10/cq/5/demands.count: 15
 disp/atp/0x24971a0/threads.count: 4
 disp/atp/0x24971a0/agent.count: 2
 disp/atp/0x24971a0/aq/0x24a7e10/agent.count: 1
