@@ -200,7 +200,7 @@ second_signal: ordinary handler
 
 It is because the SObjectizer will find an ordinary handler for `second_signal` from agent's direct mbox and will call it. The deadletter handler for `second_signal` won't be called because there is an ordinary handler.
 
-In other worlds since v.5.5.21 SObjectizer implements a modified algorithm for searching event handlers for a message/signal. SObjectizer does old-way search for a message handler first with respect to the current agent's state. If an event handler is found it will be called and message processing will be finished. But if an event handler for the current state (and all of its parent states) won't be found then SObjectizer will search for deadletter handler for that message and that mbox. It a deadletter handler will be found it will be called for handling of message.
+In other words since v.5.5.21 SObjectizer implements a modified algorithm for searching event handlers for a message/signal. SObjectizer does old-way search for a message handler first with respect to the current agent's state. If an event handler is found it will be called and message processing will be finished. But if an event handler for the current state (and all of its parent states) won't be found then SObjectizer will search for deadletter handler for that message and that mbox. It a deadletter handler will be found it will be called for handling of message.
 
 # An API for Dealing with Deadletter Handlers
 
