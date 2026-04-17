@@ -24,7 +24,7 @@ SObjectizer's documentation is split into separate sections, each of them contai
 
 [Marco Arena's series "SObjectizer Tales"](Marco-Arena-SObjectizer-Tales-2023)
 
-[SObjectizer's related articles/talks in English](articles-en)
+[SObjectizer's related articles/talks in English/Italian/...](articles-en)
 
 [SObjectizer's related articles in Russian](articles-ru)
 
