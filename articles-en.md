@@ -1,6 +1,7 @@
 The list of SObjectizer's related talks:
 
 1. [SObjectizer: a C++ tool for Concurrent Programming with Actors, Pub/Sub and CSP-channels](https://youtu.be/cSja6JcTn1A?t=23). 17 March 2021, Italian C++ Community meetup, [slides](https://github.com/italiancpp/meetups/blob/main/SObjectizerSlides.pdf).
+2. [Concorrenza multiparadigma con SObjectizer (Marco Arena)](https://www.youtube.com/watch?v=ccOCEuzXyY4). 15 April 2026, Italian C++ Community meetup, [slides and source code](https://lao.bz/mcs). 
 
 The list of SObjectizer's related articles:
 
