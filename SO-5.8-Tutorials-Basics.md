@@ -324,7 +324,7 @@ class a_pinger_t : public so_5::agent_t
     ...
   };
 // Ponger agent. Should have its own mbox and mbox of pinger agent.
-class a_ponger_t : public so_5::rt::agent_t
+class a_ponger_t : public so_5::agent_t
   {
       const so_5::mbox_t m_self_mbox;
       const so_5::mbox_t m_pinger_mbox;
@@ -979,7 +979,7 @@ Agents are often used to implement some kinds of finite automata. Based on that,
 To define a state for an agent an object of type `so_5::state_t` must be declared and initialized as an attribute of the agent:
 
 ```cpp
-class a_transaction_handler_t : public so_5::rt::agent_t
+class a_transaction_handler_t : public so_5::agent_t
   {
     // Agent is waiting for an initial request.
     so_5::state_t st_wait_for_request{ this, "waiting for request" };
