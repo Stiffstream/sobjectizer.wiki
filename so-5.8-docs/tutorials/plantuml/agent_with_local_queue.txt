@@ -1,0 +1,37 @@
+@startuml
+participant "send<Msg>" as sender
+collections mbox as mbox
+actor Agent as Agent
+queue local_queue as local_queue
+queue dispatcher_queue as dispatcher_queue
+control dispatcher as dispatcher
+
+sender -> mbox : New message
+mbox -> Agent : message
+Agent -> local_queue : execution_demand
+note right: local_queue was empty\ndemand stored in local queue
+
+local_queue -> dispatcher_queue : wakeup_demand
+dispatcher_queue -> dispatcher : wakeup_demand
+note right: demand stored
+
+sender -> mbox : New message
+mbox -> Agent : message
+Agent -> local_queue : execution_demand
+note right: local_queue isn't empty\ndemand stored in local queue\nwakeup_demand is not sent
+
+... some time later ...
+
+dispatcher -> Agent : wakeup_demand
+note right: wakeup_demand extracted
+activate dispatcher
+activate Agent
+Agent -> local_queue : take_demand
+local_queue --\ Agent : execution_demand
+Agent -> local_queue : take_demand
+local_queue --\ Agent : execution_demand
+note right: local_queue is empty now
+deactivate Agent
+Agent --\ dispatcher
+deactivate dispatcher
+@enduml

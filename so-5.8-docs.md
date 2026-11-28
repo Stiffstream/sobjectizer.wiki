@@ -16,6 +16,8 @@ The actual information about obtaining and building SObjectizer can be found in 
 * [Let's look under the SObjectizer's hood](SO-5.8-Tutorials-Under-The-Hood)
 * [Writing own tricky thread-pool dispatcher](SO-5.8-Tutorials-TrickyThreadPool-Intro)
 
+Since v.5.8.7 SObjectizer supports C++20 coroutines. [This page](SO-5.8-CppCoroutines-Support) contains the main description on this topic.
+
 ByExample serie:
 
 * [Minimal Ping-Pong](SO-5.8-ByExample-Minimal-Ping-Pong)
