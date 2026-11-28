@@ -169,6 +169,57 @@ But if the current-top-level-task is not completed, then the starter finishes it
 
 In both cases the dispatcher sees the completion of the current demand handler (the starter). That allows the dispatcher to continue to serve other pending demands.
 
+Let's assume that a user writes something like that:
+
+```cpp
+class my_agent : public so_5::agent_t
+{
+  // The async event-handler written by the user.
+  so_5::cpp_coro::task_t<void> my_async_handler(mhood_t<msg>) {...}
+
+  void so_define_agent() override {
+    // Subscription of the async handler.
+    so_subscribe_self(&my_agent::my_async_handler);
+    ...
+  }
+};
+```
+
+It's pretty accurate to say that this code is transformed to something like that:
+
+```cpp
+class my_agent : public so_5::agent_t
+{
+  // The async event-handler written by the user.
+  so_5::cpp_coro::task_t<void> my_async_handler(mhood_t<msg>) {...}
+
+  void so_define_agent() override {
+    // Subscription of the async handler.
+    so_subscribe_self(
+      // The code for the starter for my_async_handler created by SO-5.
+      [this](so_5::message_t original_msg) {
+        // Make the coroutine and obtain its handle.
+        std::coroutine_handle<> coro_handle =
+          so_5::impl::create_initially_suspended_coro(
+            this,
+            std::move(original_msg),
+            &my_agent::my_async_handler);
+        // Save the coroutine as the current one.
+        this->so5_internals_store_current_top_level_task(coro_handle);
+        // The first resume for the coroutine.
+        coro_handle.resume();
+        if(coro_handle.done()) {
+          // Coroutine completed.
+          this->so5_internals_drop_current_top_level_task();
+        }
+        // No more actions required. This is the end of the sync starter.
+      }
+    );
+    ...
+  }
+};
+```
+
 The agent with a non-finished async event-handler will be marked as "suspended". It will stay with this status until a special `cpp_coro_resume` demand arrives for it.
 
 When `cpp_coro_resume` demand arrives the second wrapper is used (we can call this wrapper "resumer"). The resumer calls `resume` for the current-top-level-task yet another time and checks the completion of the coroutine. If the coroutine is finished then the current-top-level-task is dropped and the agent is marked as "resumed".
