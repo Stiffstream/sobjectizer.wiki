@@ -372,6 +372,6 @@ co_await so_5::cpp_coro::select(so_5::from_all().handle_n(1),
 
 Several important functions related to coroutines are `noexcept`. It means that an exception thrown in one of those functions will kill the whole application via `std::terminate`.
 
-For example, pushing of `wakeup` and `cpp_coro_resume` demands are pushed to dispatchers queues in `noexcept` functions. There is a chance that a push attempt fails for some reason: if a dispatcher uses dynamic memory (like all standard dispatchers do) then the `std::bad_alloc` may be thrown. In such a case the normal work of the application can't be continued because if `wakeup` or `cpp_coro_resume` is lost, then the target agent will stop working and can't be removed from the SObjectizer Environment.
+For example, `wakeup` and `cpp_coro_resume` demands are pushed to dispatchers queues in `noexcept` functions. There is a chance that a push attempt fails for some reason: if a dispatcher uses dynamic memory (like all standard dispatchers do) then the `std::bad_alloc` may be thrown. In such a case the normal work of the application can't be continued because if `wakeup` or `cpp_coro_resume` is lost, then the target agent will stop working and can't be removed from the SObjectizer Environment.
 
 That is why such a decision was made: if such an important operation like pushing the `cpp_coro_resume` demand fails then the application has to be killed because otherwise it will become dysfunctional.
