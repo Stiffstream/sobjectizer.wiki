@@ -150,6 +150,10 @@ An agent isn't bound to a dispatcher initially, the binding is done later, as a 
 
 However, there are several moments in an agent's life where the agent hasn't a reference to an event_queue. The first moment is the time between the creation of an agent and the binding of the agent to a dispatcher. The second moment is the time in the deregistration procedure when the agent is already unbound from the dispatcher but not destroyed yet. If a message is sent to an agent in some of those moments then the message will be ignored because there is no event_queue for the agent.
 
+Since v5.8.7 there is an important addition to the described mechanism: if an agent supports C++20 coroutines (via `so_5::enable_cpp_coro`) then that agent uses a special local event-queue with connection to the event-queue provided by the dispatcher. It could be illustrated by the following scheme:
+
+![Single SOEnv](so-5.8-docs/tutorials/img/underhood_agent_local_queue.jpg)
+
 ## Agents, coops, and disp_binders
 
 The run of an agent is performed in four steps.
