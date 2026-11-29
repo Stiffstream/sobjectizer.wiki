@@ -1,26 +1,28 @@
 Table of Contents
 =================
 
-   * [Introduction](#introduction)
-   * [SObjectizer Environment](#sobjectizer-environment)
-      * [Starting SObjectizer Environment by launch() function](#starting-sobjectizer-environment-by-launch-function)
-      * [Starting SObjectizer Environment by using wrapped_env_t class](#starting-sobjectizer-environment-by-using-wrapped_env_t-class)
-   * [Messages and Signals](#messages-and-signals)
-   * [Mboxes](#mboxes)
-      * [Multi-producer/multi-consumer mboxes](#multi-producermulti-consumer-mboxes)
-      * [Multi-producer/single-consumer mboxes](#multi-producersingle-consumer-mboxes)
-      * [Selection between MPMC and MPSC mboxes](#selection-between-mpmc-and-mpsc-mboxes)
-      * [Standard and non-standard named mboxes](#standard-and-non-standard-named-mboxes)
-   * [Cooperations](#cooperations)
-   * [Agents](#agents)
-      * [Agent's priority](#agents-priority)
-      * [Thread safety for event handlers](#thread-safety-for-event-handlers)
-      * [Is it a good idea to hold a pointer to an agent?](#is-it-a-good-idea-to-hold-a-pointer-to-an-agent)
-   * [Dispatchers](#dispatchers)
-   * [Delayed and Periodic Messages/Signals](#delayed-and-periodic-messagessignals)
-   * [Agent's States](#agents-states)
-   * [Message Chains](#message-chains)
-   * [Immutable and Mutable Messages](#immutable-and-mutable-messages)
+* [Table of Contents](#table-of-contents)
+* [Introduction](#introduction)
+* [SObjectizer Environment](#sobjectizer-environment)
+   * [Starting SObjectizer Environment by launch() function](#starting-sobjectizer-environment-by-launch-function)
+   * [Starting SObjectizer Environment by using wrapped_env_t class](#starting-sobjectizer-environment-by-using-wrapped_env_t-class)
+* [Messages and Signals](#messages-and-signals)
+* [Mboxes](#mboxes)
+   * [Multi-producer/multi-consumer mboxes](#multi-producermulti-consumer-mboxes)
+   * [Multi-producer/single-consumer mboxes](#multi-producersingle-consumer-mboxes)
+   * [Selection between MPMC and MPSC mboxes](#selection-between-mpmc-and-mpsc-mboxes)
+   * [Standard and non-standard named mboxes](#standard-and-non-standard-named-mboxes)
+* [Cooperations](#cooperations)
+* [Agents](#agents)
+   * [Agents with async event-handlers](#agents-with-async-event-handlers)
+   * [Agent's priority](#agents-priority)
+   * [Thread safety for event handlers](#thread-safety-for-event-handlers)
+   * [Is it a good idea to hold a pointer to an agent?](#is-it-a-good-idea-to-hold-a-pointer-to-an-agent)
+* [Dispatchers](#dispatchers)
+* [Delayed and Periodic Messages/Signals](#delayed-and-periodic-messagessignals)
+* [Agent's States](#agents-states)
+* [Message Chains](#message-chains)
+* [Immutable and Mutable Messages](#immutable-and-mutable-messages)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
 
@@ -684,6 +686,70 @@ void a_watch_dog_t::so_define_agent() override
   }
 ```
 
+## Agents with async event-handlers
+
+Since v.5.8.7 there is a supprt for C++20 coroutines in the form of async event-handlers.
+
+The support for C++20 coroutines has to be enabled for an agent expilictly:
+
+```cpp
+class my_async_agent : public so_5::agent_t
+  {
+  public:
+    my_async_agent( context_t ctx )
+      : so_5::agent_t{ ctx + so_5::enable_cpp_coro() }
+    {...}
+  };
+```
+
+An attempt to subscribe an async event-handler for an agent without `so_5::enable_cpp_coro` will lead to an exception.
+
+An async event-handler has to return a special type: `so_5::cpp_coro::task_t<void>`. This type is a marker for SObjectizer that event-handler is asynchronous.
+
+An async event-handler can be a non-static method of agent type or lambda function:
+
+```cpp
+class my_async_agent : public so_5::agent_t
+  {
+    // An async event-handler in the form of a method.
+    so_5::cpp_coro::task_t<void> evt_async_handler(mhood_t<msg>) {
+      ... // Some code with co_await.
+    }
+    
+  public:
+    my_async_agent( context_t ctx )
+      : so_5::agent_t{ ctx + so_5::enable_cpp_coro() }
+    {...}
+    
+    void so_define_agent() override {
+      // Subscription for an async event-hander is done the usual way.
+      so_subscribe_self()
+        .event( &my_async_agent::evt_async_handler )
+        // A lambda function as async event-handler.
+        .event( [this](mhood_t<another_msg>) -> so_5::cpp_coro::task_t<void> {
+            ... // Some code with co_await.
+          } )
+        ;
+    }
+  };
+```
+
+If the support for C++20 coroutines is enabled for an agent then SObjectizer calls another virtual method for an agent just after completion of `so_evt_start`: the `so_evt_async_start` method that is introduced in v.5.8.7:
+
+```cpp
+class my_agent_with_async_start : public so_5::agent_t
+  {
+  public:
+    my_agent_with_async_start( context_t ctx )
+      : so_5::agent_t{ ctx + so_5::enable_cpp_coro() }
+    {...}
+    
+    so_5::cpp_coro::task_t<void> so_evt_async_start() override {
+      ... // Some code with co_await.
+    }
+  };
+```
+
 ## Agent's priority
 
 Every agent has a priority. Priority is just an optional mark for dispatchers. Some dispatcher can use this mark for priority-specific events scheduling, some dispatcher can’t.
@@ -763,6 +829,8 @@ class a_cryptographer_t : public so_5::agent_t
         void evt_decrypt( const msg_decrypt & evt ) { ... }
     };
 ```
+
+**NOTE**. If C++20 coroutines support is enabled for an agent then all event-handlers are treated as non-thread-safe (even if they were subscribed with `so_5::thread_safe` flag).
 
 ## Is it a good idea to hold a pointer to an agent?
 
