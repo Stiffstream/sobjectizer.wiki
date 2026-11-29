@@ -1238,7 +1238,7 @@ There is a possibility to send a *mutable message*. The example above can be rew
 ```cpp
 struct transfer_handle_file final : public so_5::message_t {
     File m_file;
-    transfer_handle_file(File f) : m_file(stf::move(f)) {}
+    transfer_handle_file(File f) : m_file(std::move(f)) {}
 };
 
 class A : public so_5::agent_t {
