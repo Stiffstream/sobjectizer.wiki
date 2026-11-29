@@ -563,7 +563,7 @@ void a_connection_manager_t::evt_new_connection( const msg_new_connection & evt 
 }
 ```
 
-SObjectizer guarantees that children cooperation will be destroyed before its parent cooperation. It is useful for some reasons:
+SObjectizer guarantees that child cooperation will be destroyed before its parent cooperation. It is useful for some reasons:
 
 * no need to control the lifetime of child cooperation. It will be automatically deregistered when deregistration of the parent cooperation is started;
 * it is safe to pass references to objects which are owned by parent cooperation to the child cooperation. For example, parent cooperation can create a connection to a database and holds a DB connection object as an attribute in some agent. Reference to that DB connection object can be safely passed to child cooperation because the lifetime of DB connection object will be longer than the lifetime of child cooperation.
