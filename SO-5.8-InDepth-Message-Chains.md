@@ -982,6 +982,8 @@ so_5::cpp_coro::task_t<void> so_evt_async_start() override {
 }
 ```
 
+If `use_mchain` was specified for an agent then SObjectizer will automatically close the chain on coop deregistration. The chain is being closed with keeping its content (it means that the agent has ability to handle all messages from the chain).
+
 Please note that the use of `mchain_as_direct_mbox` leads to an important limitation: the agent with `mchain_as_direct_mbox` shouldn't use subscriptions to the direct mbox. An attempt to create such a subscription throws an exception.
 
 ## Non-Empty Notificator For Mchain
