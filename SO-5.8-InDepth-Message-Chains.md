@@ -313,9 +313,11 @@ worker2.join();
 worker1.join();
 ```
 
+**NOTE.** Since v.5.8.7 there is the support for C++20 coroutines in SObjectizer, but the `receive` function can't use async message handlers for incoming messages. Only an async version of the `select` function supports C++20 coroutines.
+
 ### Receive And Handle Messages From Several Mchains
 
-Since v.5.6.0 there is just one variant of `so_5::select` function that allows to receive and handle messages from several mchains. This version of `select` can receive and handle more than one message from mchains. It receives a `so_5::mchain_select_params_t` objects with list of conditions and returns control if any of those conditions becomes true. For example:
+Since v.5.8.7 there are two variants of `select` function that allows to receive and handle messages from several mchains. Both versions of `select` can receive and handle more than one message from mchains. They receive a `so_5::mchain_select_params_t` objects with list of conditions and returns control if any of those conditions becomes true. For example, the syncronous version of the `select`:
 
 ```cpp
 using namespace so_5;
@@ -382,6 +384,33 @@ select( from_all().extract_n( 1000 ).total_time( seconds(2) ),
       []( const third_message_type & msg ) { ... },
       []( so_5::mhood_t< some_signal_type > ) { ... } ),
       ... ) );
+```
+
+An async version of the `select` looks almost the same, but lives in the `so_5::cpp_coro` namespace:
+
+```cpp
+using namespace so_5;
+
+cpp_coro::select( from_all().handle_n( 3 ),
+  receive_case( ch1,
+      []( const first_message_type & msg ) { ... },
+      []( const second_message_type & msg ) { ... } ),
+  receive_case( ch2,
+      []( const third_message_type & msg ) { ... },
+      []( so_5::mhood_t< some_signal_type > ) { ... } ),
+      ... ) );
+```
+
+The main difference between sync and async `select` is ability to accept asynchronous message-handlers in `receive_case`:
+
+```cpp
+so_5::cpp_coro::select(
+  so_5::receive_case( ch1,
+    // An ordinary synchronous message-handler.
+    []( const first_message_type & msg ) {...},
+    // An asynchronous message-handler.
+    []( const second_message_type & msg ) -> so_5::cpp_coro::task_t< void > {...})
+);
 ```
 
 Since v.5.7.0 the `select` function returns an object of `so_5::mchain_select_result_t` type. Methods of that object allow to get the number of extracted and handled messages, and also the number of sent messages.
@@ -473,6 +502,8 @@ int main()
    send< quit >( quit_ch );
 }
 ```
+
+**NOTE.** The async version of `select` doesn't support async handlers in `send_case`.
 
 ### Sending Messages To Several Chains
 
