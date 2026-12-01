@@ -19,6 +19,7 @@ Table of Contents
    * [Message Handlers](#message-handlers)
    * [Usage Of Mchains With Send Functions](#usage-of-mchains-with-send-functions)
    * [Mchains as Mboxes](#mchains-as-mboxes)
+      * [mchain_as_direct_mbox](#mchain_as_direct_mbox)
    * [Non-Empty Notificator For Mchain](#non-empty-notificator-for-mchain)
 
 Created by [gh-md-toc](https://github.com/ekalinin/github-markdown-toc)
@@ -783,6 +784,32 @@ receive(chain, so_5::infinite_wait,
 
 **NOTE!** *All message handlers must handle different message types. It is an error if some handlers are defined for the same message type.*
 
+Since v.5.8.7 there is the support for async message-handlers in `receive_case` for the async version of the `select` function. Async handlers have to return the special `so_5::cpp_coro::task_t<void>` type:
+
+```cpp
+so_5::cpp_coro::task_t<void> handler(const message_type&);
+so_5::cpp_coro::task_t<void> handler(message_type);
+so_5::cpp_coro::task_t<void> handler(const so_5::mhood_t<message_type>&);
+so_5::cpp_coro::task_t<void> handler(so_5::mhood_t<message_type>);
+```
+
+For example:
+
+```cpp
+struct classical_message : public so_5::message_t { ... };
+struct user_message { ... };
+...
+so_5::cpp_coro::select(from_all().handle_all(),
+   so_5::receive_case(ch,
+       [](const classical_message & m) -> so_5::cpp_coro::task_t<void> {...},
+       [](const user_message & m) -> so_5::cpp_coro::task_t<void> {...},
+       [](const int & m) -> so_5::cpp_coro::task_t<void> {...},
+       [](long m) -> so_5::cpp_coro::task_t<void> {...},
+       [](const so_5::mhood_t<reconig> & cmd) -> so_5::cpp_coro::task_t<void> {...},
+       [](so_5::mhood_t<check_status> cmd) -> so_5::cpp_coro::task_t<void> {...}
+   ));
+```
+
 ## Usage Of Mchains With Send Functions
 
 All traditional send-functions like `so_5::send`, `so_5::send_delayed` and `so_5::send_periodic` work with mchains the same way they work with mboxes. It allows to write code the traditional way:
@@ -882,6 +909,80 @@ env.introduce_coop([&](so_5::coop_t & coop) {
 // Receive and handle all data samples until the chain will be closed.
 receive(from(ch).handle_all(), [](const data_sample & data) {...});
 ```
+
+### mchain_as_direct_mbox
+
+Since v.5.8.7 there is a feature that may be useful in a case when an agent wants to do all its action in the `so_evt_async_start`. It's possible via async version of the `select`:
+
+```cpp
+class my_agent_as_coroutine : public so_5::agent_t
+{
+public:
+  my_agent_as_coroutine(context_t ctx)
+    : so_5::agent_t{ ctx
+        // Support for C++20 coroutines has to be enabled.
+        + so_5::cpp_coro::enable_cpp_coro() }
+  {}
+  
+  so_5::cpp_coro::task_t<void> so_evt_async_start() override {
+    // All agent's actions will be performed inside this `select`.
+    co_await so_5::cpp_coro::select(
+      so_5::from_all().handle_all(),
+      so_5::receive_case(??? /* some mchain for incoming messages */,
+        [](const first_message & m) -> so_5::cpp_coro::task_t<void> {...},
+        [](const second_message & m) -> so_5::cpp_coro::task_t<void> {...},
+        ...
+        ));
+  }
+};
+```
+
+The main question is: which mchain should be used in the `receive_case`, especially in the case where there are already several agents sending messages to the my_agent_as_coroutine's direct mbox? Something like that:
+
+```cpp
+env.introduce_coop([&](so_5::coop_t & coop) {
+    auto * processor = coop.make_agent<my_agent_as_coroutine>();
+    coop.make_agent<first_message_producer>(processor->so_direct_mbox());
+    coop.make_agent<second_message_producer>(processor->so_direct_mbox());
+    ...
+  });
+```
+
+In v.5.8.7 this problem can be solved by using two helper functions from `so_5::mchain_as_direct_mbox` namespace. The `use_mchain` creates a special MPSC mbox that can be installed as the direct mbox for an agent:
+
+```cpp
+class my_agent_as_coroutine : public so_5::agent_t
+{
+public:
+  my_agent_as_coroutine(context_t ctx)
+    : so_5::agent_t{ ctx
+        // Support for C++20 coroutines has to be enabled.
+        + so_5::cpp_coro::enable_cpp_coro()
+        // Create a mchain an set it as the direct mbox for the agent.
+        + so_5::mchain_as_direct_mbox::use_mchain(
+            so_5::create_mchain(ctx.environment()))
+        }
+  {}
+```
+
+The `as_mchain` function converts the direct mbox to an mchain that can be used in the `select`:
+
+```cpp
+so_5::cpp_coro::task_t<void> so_evt_async_start() override {
+  // All agent's actions will be performed inside this `select`.
+  co_await so_5::cpp_coro::select(
+    so_5::from_all().handle_all(),
+    so_5::receive_case(
+      // Use the mchain that was set as the direct mbox
+      so_5::mchain_as_direct_mbox::as_mbox(so_direct_mbox()),
+      [](const first_message & m) -> so_5::cpp_coro::task_t<void> {...},
+      [](const second_message & m) -> so_5::cpp_coro::task_t<void> {...},
+      ...
+      ));
+}
+```
+
+Please note that the use of `mchain_as_direct_mbox` leads to an important limitation: the agent with `mchain_as_direct_mbox` shouldn't use subscriptions to the direct mbox. An attempt to create such a subscription throws an exception.
 
 ## Non-Empty Notificator For Mchain
 
