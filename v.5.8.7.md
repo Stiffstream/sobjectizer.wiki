@@ -10,3 +10,7 @@ The main addition to SObjectizer in version 5.8.7 is the support for C++20 corou
 * a new method `so_5::agent_t::so_evt_async_start`.
 
 More details can be found on the [this page](SO-5.8-CppCoroutines-Support).
+
+**ATTENTION.** Since v.5.8.7 SObjectizer requires C++20 as the minimal C++ standard.
+
+There is also a new `so_5::mchain_as_direct_mbox` functionality that allows to use a mchain as the direct_mbox for an agent.
