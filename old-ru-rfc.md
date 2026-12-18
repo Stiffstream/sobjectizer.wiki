@@ -4,3 +4,6 @@
 
 [Нужен ли SObjectizer-у DSL?](old-ru-rfc-2007-07-22-DSL)
 
+[Наследование диспетчера дочерними агентами](old-ru-rfc-2007-09-03-Dispatcher-Inhritance)
+
+[Перехватчики сообщений в SObjectizer](old-ru-rfc-2007-09-03-Msg-Interceptors)
