@@ -28,6 +28,8 @@ SObjectizer's documentation is split into separate sections, each of them contai
 
 [SObjectizer's related articles in Russian](articles-ru)
 
+[Old RFC from ancient times of SObjectizer-4 in Russian](old-ru-rfc)
+
 *Documentation for SObjectizer-5.5 and older versions can be found [in the old Wiki on SourceForge](https://sourceforge.net/p/sobjectizer/wiki/Home/).*
 
 # How Can You Help?
