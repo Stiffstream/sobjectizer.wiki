@@ -2,14 +2,19 @@
 
 Практической ценности не представляют, но любопытны как исторические артефакты.
 
-[Нужен ли SObjectizer-у DSL?](old-ru-rfc-2007-07-22-DSL)
+[2007.07.22 Нужен ли SObjectizer-у DSL?](old-ru-rfc-2007-07-22-DSL)
 
-[Наследование диспетчера дочерними агентами](old-ru-rfc-2007-09-03-Dispatcher-Inhritance)
+[2007.09.03 Наследование диспетчера дочерними агентами](old-ru-rfc-2007-09-03-Dispatcher-Inhritance)
 
-[Перехватчики сообщений в SObjectizer](old-ru-rfc-2007-09-03-Msg-Interceptors)
+[2007.09.03 Перехватчики сообщений в SObjectizer](old-ru-rfc-2007-09-03-Msg-Interceptors)
 
-[Обеспечение контроля за интенсивностью входящего SOP-трафика](old-ru-rfc-2007-09-15-Controlling-SOP-traffic)
+[2007.09.13 Поддержка исключений в SObjectizer](old-ru-rfc-2007-09-13-Exceptions-From-Agents)
 
-[Агенты-близнецы](old-ru-rfc-2007-11-25-Twin-Agents)
+[2007.09.15 Обеспечение контроля за интенсивностью входящего SOP-трафика](old-ru-rfc-2007-09-15-Controlling-SOP-traffic)
 
-[Жесткая проверка доступности событий в состояниях агентов](old-ru-rfc-2008-03-11-Events-Control)
+[2007.11.25 Агенты-близнецы](old-ru-rfc-2007-11-25-Twin-Agents)
+
+[2008.03.11 Жесткая проверка доступности событий в состояниях агентов](old-ru-rfc-2008-03-11-Events-Control)
+
+[2009.08.23 Первый взгляд на SObjectizer-5](old-ru-rfc-2009-08-23-First-Look-at-SO5)
+
